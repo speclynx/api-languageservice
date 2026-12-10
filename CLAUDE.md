@@ -97,6 +97,7 @@ Babel transpiles TypeScript to three output formats. Build artifacts are placed 
 - `*.cjs` - CommonJS modules (Babel `cjs` preset)
 - `dist/` - UMD browser bundles (Webpack)
 - `types/` - TypeScript declarations: the api-extractor rollup for the main entry, and tsc's per-file tree for the validation-provider subpaths. `scripts/declarations.mjs` then rewrites each subpath entry to re-export from the rollup (so a class is declared once and a subpath's provider is usable as the main entry's type; only what the rollup lacks, the AsyncAPI providers, stays declared there) and writes `.d.cts` copies for the `require` condition, because in a `"type": "module"` package TypeScript reads a `.d.ts` as ESM. It reads specifiers with TypeScript's scanner and fails the build on anything a `.d.cts` cannot represent. Each export nests `types` under both `import` and `require`; `npm run typescript:check-published-types` runs arethetypeswrong over the packed package with `--profile node16` (node10 resolution is not supported)
+- `etc/api-languageservice.api.md` - the API report api-extractor writes while building the rollup: every exported signature of the main entry, and the shape of every type those signatures reference but the entry does not export (`includeForgottenExports`). It is committed. `npm run typescript:declaration` rewrites it locally (api-extractor's `-l` mode), so a change to the public API shows up as a diff of this file, to commit with the change; the `check-typescript-types` CI job fails when the committed report differs from the regenerated one. It covers the main entry only: the validation-provider subpaths (among them the AsyncAPI providers, which only they export) and the keys of `exports` are checked by arethetypeswrong and the package-contract check instead. api-extractor compares reports with whitespace collapsed, so a change of whitespace inside a string literal type does not show
 
 `build:es:quick` skips `src/config/` which contains the bulk of the source (thousands of rule/completion/documentation definition files). Use it when working on service code, not rules.
 
@@ -134,6 +135,10 @@ Key libraries:
 
 * ApiDOM ecosystem (https://github.com/speclynx/apidom) — core, namespaces, parsers, reference, traverse
 
+A bump of `@microsoft/api-extractor`, which bundles its own TypeScript, or of a dependency whose types appear in
+exported signatures can change the API report (`etc/api-languageservice.api.md`); regenerate it with
+`npm run typescript:declaration` and commit it in the same PR.
+
 Two upgrades Dependabot proposes are declined on purpose, so a passing PR title is not
 enough reason to take them:
 
@@ -169,4 +174,4 @@ the tree expects, so a newer advisory raises a fresh alert rather than being sil
 
 ## CI/CD
 
-Four GitHub Actions workflows: `build.yml` (commit-message lint, lint, types, test, build, retired-identifier search, arethetypeswrong check of the packed declarations, package-contract check (which type-checks an ESM and a CommonJS consumer under `nodenext` and `node16` with `skipLibCheck` off, failing on errors in its own declarations and warning on those in dependencies', and that subpaths share the main entry's classes) with its dependency deny-list and SBOM generation, and generated-validator drift check on PRs), `release.yml` (manual publish to npm via lerna, which derives the version from conventional commits, and attaches the package's CycloneDX SBOM to the GitHub release; same shape as the SpecLynx ApiDOM release workflow), `nightly-build.yml` (daily at 04:30 UTC) and `codeql.yml` (weekly security scan, also dispatchable). Unattended Dependabot merging was removed: it handed a personal access token to third-party actions on a `pull_request_target` trigger.
+Four GitHub Actions workflows: `build.yml` (commit-message lint, lint, types with the API report check, test, build, retired-identifier search, arethetypeswrong check of the packed declarations, package-contract check (which type-checks an ESM and a CommonJS consumer under `nodenext` and `node16` with `skipLibCheck` off, failing on errors in its own declarations and warning on those in dependencies', and that subpaths share the main entry's classes) with its dependency deny-list and SBOM generation, and generated-validator drift check on PRs), `release.yml` (manual publish to npm via lerna, which derives the version from conventional commits, and attaches the package's CycloneDX SBOM to the GitHub release; same shape as the SpecLynx ApiDOM release workflow), `nightly-build.yml` (daily at 04:30 UTC) and `codeql.yml` (weekly security scan, also dispatchable). Unattended Dependabot merging was removed: it handed a personal access token to third-party actions on a `pull_request_target` trigger.

@@ -74,6 +74,15 @@ jobs:
         run: npm run typescript:declaration
       - name: Check TypeScript types
         run: npm run typescript:check-types
+      # The declarations step also writes the API report. api-extractor runs in local mode (-l),
+      # which rewrites the report instead of failing, so the committed report is compared with
+      # the regenerated one here. Intent-to-add makes a report that was never committed, such as
+      # one written under a new name, show up in the diff.
+      - name: Fail when the public API differs from the committed API report
+        run: |
+          report_folder=packages/api-languageservice/etc
+          git add --intent-to-add "$report_folder"
+          git diff --exit-code -- "$report_folder"
 
   test:
     runs-on: ubuntu-latest

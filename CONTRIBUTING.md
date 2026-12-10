@@ -147,7 +147,7 @@ On a machine with more cores, set `CPU_CORES` to speed the build up:
 | `npm run test:only` | Re-runs the tests against an existing build |
 | `npm run lint` / `npm run lint:fix` | ESLint over the repository |
 | `npm run typescript:check-types` | Type-checks without emitting |
-| `npm run typescript:declaration` | Generates the declaration files and rollups |
+| `npm run typescript:declaration` | Generates the declaration files and rollups, and updates the API report |
 | `npm run clean` | Removes every build artifact |
 | `npm run check:contract` | Packs the package and resolves every advertised export |
 | `npm run check:identifiers` | Searches the tree for the repository's retired names |
@@ -164,6 +164,11 @@ directory.
 `dist/` holds the UMD browser bundle and the `THIRD-PARTY-NOTICES.txt` that lists the licences of
 everything the bundle embeds. `types/` holds the TypeScript declarations, both per-file and as
 the rollup the package's root `types` entry points at.
+
+`etc/api-languageservice.api.md` is the API report, the package's public API as api-extractor
+sees it. Unlike the artifacts above it is committed. When a change alters the public API on
+purpose, `npm run typescript:declaration` updates the report, and the pull request commits it
+with the change; CI fails when the committed report differs from the regenerated one.
 
 ### Using the monorepo as a local dev dependency
 
