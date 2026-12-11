@@ -14,9 +14,14 @@ config/config.ts
   into a Metadata object keyed by namespace.
 
 validation-service.ts (DefaultValidationService)
-  Traverses the ApiDOM tree and applies rules from two sources:
+  Applies rules from two sources:
     1. Element-level rules: attached to specific element types in metadataMaps
     2. Namespace-level rules: stored in metadata.rules[namespace].lint with a `given` field
+
+rule-runner.ts (runRules)
+  Walks the ApiDOM tree once and processes, at each element, the rules selected by its
+  symbols, caching the rules of each symbol for the run; the service supplies the rules,
+  processes each one, and does its reference work at each element.
 
 linter-functions.ts
   Provides the library of standard linter functions referenced by name in rule definitions.
@@ -39,7 +44,7 @@ When `doValidation` is called, the service follows this sequence:
 
 First, it checks for validation providers that override default validation (e.g., a provider with `overrideDefaultValidation()` returning true). If one matches the document's namespace and version, it handles all validation and the service returns early.
 
-If no override provider matches and semantic validation or linting is enabled, the service parses the document and traverses the ApiDOM tree using `forEach`. For each element, it determines the element's classes (e.g., `server`, `operation`, `pathItem`) and looks up matching rules from the metadata map for that element symbol. Rules are filtered by namespace, spec version, and category before evaluation.
+If no override provider matches and semantic validation, reference validation or linting is enabled, the service parses the document and the rule runner (`rule-runner.ts`) traverses the ApiDOM tree using `forEach`. For each element, the runner determines its symbols: its element type and classes (e.g., `server`, `operation`, `pathItem`), the type it references, and `*`. The service supplies the rules of each symbol, looked up in the metadata map and filtered by namespace, spec version, and category, and the runner keeps them for the rest of the walk. Rules are processed only when semantic validation or linting is enabled.
 
 After the full tree traversal, the service also processes namespace-level rules that use JSONPath `given` expressions. These rules specify one or more JSONPath expressions that select elements from the document, and the rule is evaluated against each matched element.
 
