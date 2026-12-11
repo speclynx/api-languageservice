@@ -151,8 +151,25 @@ On a machine with more cores, set `CPU_CORES` to speed the build up:
 | `npm run clean` | Removes every build artifact |
 | `npm run check:contract` | Packs the package and resolves every advertised export |
 | `npm run check:identifiers` | Searches the tree for the repository's retired names |
+| `npm run check:diagnostics` | Compares the diagnostics of every test fixture with the merge base's (see below) |
 
 The tests need the artifacts, so `npm run build` comes before `npm test` on a clean checkout.
+
+### Built-in diagnostics
+
+Built-in diagnostics change only on purpose. `npm run check:diagnostics`, also a CI job, checks
+out the merge base with `origin/main` (or the ref given as its argument) in a worktree, installs
+and builds it, validates every file under `packages/api-languageservice/test/fixtures/` with it and
+with your change, and fails on any difference in their diagnostics, validation errors or logged
+output. A fixture you edit or delete is also checked in the merge base's version. A refactor of the
+rules engine shows no difference. A change
+meant to alter diagnostics adds an expected-delta entry, a JSON file under
+`packages/api-languageservice/test/expected-diagnostic-deltas/` that lists exactly what changes and
+why; the README there describes the format, and the check writes what it observed in that format to
+`packages/api-languageservice/temp/built-in-diagnostics/observed-delta.json` to start from (the CI
+job keeps that folder as an artifact when it fails). The check
+also prints what the fixtures exercise: how many of the codes the rules report fire, and which rule
+features diagnostics are built from.
 
 ### Build artifacts
 

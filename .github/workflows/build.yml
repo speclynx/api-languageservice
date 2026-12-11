@@ -103,6 +103,40 @@ jobs:
       - name: Execute tests in monorepo
         run: npm run test
 
+  check-built-in-diagnostics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the merge base is checked out and built next to the change
+      - name: Use Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26.3.1
+          cache: 'npm'
+          cache-dependency-path: 'package-lock.json'
+      - name: Install dependencies
+        run: npm ci --engine-strict=false
+      # Builds the merge base and the change, validates every test fixture with both,
+      # and fails on any difference in the diagnostics that no expected-delta entry
+      # added by the change lists. It also prints what the fixtures exercise. On a push
+      # to main the base is the commit main pointed to before the push.
+      - name: Compare built-in diagnostics with the merge base
+        run: npm run check:diagnostics -- "$BASE_SHA"
+        env:
+          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          DIAGNOSTICS_BASE_DIR: ${{ runner.temp }}/diagnostics-base
+      # observed-delta.json there is an expected-delta entry of what the check saw, to review and complete
+      - name: Keep the snapshots and the observed differences
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: built-in-diagnostics
+          path: packages/api-languageservice/temp/built-in-diagnostics/
+          retention-days: 7
+
   build:
     runs-on: ubuntu-latest
 

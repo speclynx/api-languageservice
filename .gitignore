@@ -4,6 +4,8 @@ node_modules/
 *.iml
 .vscode/settings.json
 isolate-*.log
+# the merge-base worktree scripts/check-built-in-diagnostics.sh builds when run locally
+/.diagnostics-base/
 .log*
 .claude/
 
