@@ -205,7 +205,12 @@ export async function parse(
     result = await adapterJson.parse(text, { sourceMap: true });
   }
   const { api } = result;
-  if (api === undefined) return result;
+  if (api === undefined) {
+    // a document with no API element, generic JSON or YAML, is kept as an API document's tree is:
+    // frozen with its parents. It has no namespace, so no metadata map
+    if (freeze) result.result?.freeze();
+    return result;
+  }
   const docNs = contentLanguage.namespace;
   // TODO use the type related metadata at root level defining the tokenTypes and modifiers
   if (setMetadata) {
