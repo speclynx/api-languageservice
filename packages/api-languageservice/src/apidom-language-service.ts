@@ -15,6 +15,7 @@ import {
   LanguageService,
   LanguageServiceContext,
   LanguageSettings,
+  Metadata,
 } from './apidom-language-types.ts';
 import { DefaultValidationService } from './services/validation/validation-service.ts';
 import { DefaultCompletionService } from './services/completion/completion-service.ts';
@@ -67,17 +68,45 @@ export default function getLanguageService(context: LanguageServiceContext): Lan
   if (context?.metadata) {
     metadata = context.metadata;
   }
-  const documentCache = getDocumentCache<ParseResultElement>(10, 60, (document) =>
-    parse(
-      document,
-      metadata.metadataMaps,
-      true,
-      true,
-      true,
-      context.defaultContentLanguage,
-      context.parseContext,
-    ),
-  );
+  let terminated = false;
+  // The cache parses with the settings the services see: the parse attaches the metadata maps,
+  // which element rules are read from, and detects the document with the default content language.
+  const createDocumentCache = (
+    parseSettings: Pick<LanguageSettings, 'defaultContentLanguage' | 'parseContext'> & {
+      metadata: Metadata;
+    },
+  ) =>
+    // after terminate(), no cleanup timer keeps the process alive
+    getDocumentCache<ParseResultElement>(10, terminated ? 0 : 60, (document) =>
+      parse(
+        document,
+        parseSettings.metadata.metadataMaps,
+        true,
+        true,
+        true,
+        parseSettings.defaultContentLanguage,
+        parseSettings.parseContext,
+      ),
+    );
+  let documentCache = createDocumentCache({
+    metadata,
+    defaultContentLanguage: context.defaultContentLanguage,
+    parseContext: context.parseContext,
+  });
+
+  // configure() replaces the services' settings. Settings without metadata keep the metadata in
+  // effect. Settings without a document cache of their own get a new one of the language
+  // service's, which parses with them: what the previous one holds was parsed with the old ones.
+  const withOwnDefaults = (settings?: LanguageSettings): LanguageSettings => {
+    metadata = settings?.metadata ?? metadata;
+    const effectiveSettings: LanguageSettings = { ...settings, metadata };
+    if (!effectiveSettings.documentCache || effectiveSettings.documentCache === documentCache) {
+      documentCache.dispose();
+      documentCache = createDocumentCache({ ...effectiveSettings, metadata });
+      effectiveSettings.documentCache = documentCache;
+    }
+    return effectiveSettings;
+  };
 
   const languageSettings: LanguageSettings = {
     metadata,
@@ -104,7 +133,7 @@ export default function getLanguageService(context: LanguageServiceContext): Lan
   configureServices(languageSettings);
 
   return {
-    configure: (settings?: LanguageSettings): void => configureServices(settings),
+    configure: (settings?: LanguageSettings): void => configureServices(withOwnDefaults(settings)),
     doValidation: validationService.doValidation.bind(validationService),
     doCompletion: completionService.doCompletion.bind(completionService),
     doFindDocumentSymbols: symbolsService.doFindDocumentSymbols.bind(symbolsService),
@@ -141,6 +170,7 @@ export default function getLanguageService(context: LanguageServiceContext): Lan
       return [];
     },
     terminate(): void {
+      terminated = true;
       documentCache.dispose();
     },
     registerCompletionProvider: completionService.registerProvider.bind(completionService),
