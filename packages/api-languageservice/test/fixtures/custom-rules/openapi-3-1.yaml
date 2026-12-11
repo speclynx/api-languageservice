@@ -1,0 +1,55 @@
+# Validated with the rules and functions of custom-metadata.js added to the built-in ones; the
+# comments name the custom rules each line triggers. The two rules limited to OpenAPI 3.0.3
+# trigger nothing here.
+openapi: 3.1.0
+info: # info-registered-function-throws (logged)
+  title: Rule Features # title-camel-case, title-lower-case-start, title-invalid-pattern (logged)
+  version: 1.0.0
+paths:
+  /users:
+    get:
+      operationId: list_users # operation-id-camel-case
+      parameters:
+        - name: page_size
+          in: query # query-parameter-name-camel-case, marked on this key
+          description: the page size # description-capitalized
+          schema:
+            type: integer
+        - name: X-Request-ID # header-parameter-no-x-prefix
+          in: header
+          description: The request id.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: the users
+          headers:
+            X-Rate-Limit:
+              description: the rate limit # description-capitalized
+              schema:
+                type: integer
+    post:
+      operationId: createUser
+      responses:
+        '201':
+          description: the user
+    delete:
+      operationId: removeUser # operation-id-verb-prefix
+      responses:
+        '204':
+          description: the user is removed
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        user_name: # property-and-parameter-keys-camel-case
+          type: string
+        displayName:
+          type: string
+  parameters:
+    PageNumber: # property-and-parameter-keys-camel-case; no description, so description-capitalized has its target missing
+      name: pageNumber
+      in: query
+      schema:
+        type: integer

@@ -19,11 +19,18 @@
  * are kept whole, except for the Date.now() suffix of reference codes (issue #71), which is
  * masked so that two runs compare equal.
  *
+ * The fixtures of a directory holding a custom-metadata.js are validated with the rules and
+ * functions that module exports added to the built-in ones, as a host adds rules with `given` to
+ * `metadata.rules` and registers functions in `metadata.linterFunctions`: it exports `rules`, and
+ * may export `linterFunctions`, each shaped as that setting. Since a change that edits or deletes
+ * the module changes what the fixtures beside it test, --only listing it stands for every fixture
+ * of its directory.
+ *
  * With --coverage, the script also records what the fixtures exercise: which codes of the loaded
  * rules fire, and how often each branch of rule processing that shapes a diagnostic is taken. It
  * does so by observing each call of the validation service's processRule, without changing what
  * the call does. When that method moves or its arguments change, the script fails rather than
- * reporting nothing.
+ * reporting nothing, and it fails as well when no fixture takes one of the branches.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -76,13 +83,16 @@ const ruleFeatures = [
   'given (semantic)',
   'given (JSONPath)',
   'root element',
+  'registered function',
   'missing target',
   'target on a non-object',
+  'error caught and logged',
 ];
 const featureCounts = new Map(
   ruleFeatures.map((feature) => [feature, { occurrences: 0, fixtures: new Set() }]),
 );
 const firedCodes = new Set();
+const loggedMessages = [];
 let currentFixture;
 let observedCalls = 0;
 let unexpectedCalls = 0;
@@ -101,11 +111,18 @@ if (coveragePath) {
   const { DefaultValidationService } = await importBuilt(
     'src/services/validation/validation-service.mjs',
   );
+  const { standardLinterfunctionsMap } = await importBuilt(
+    'src/services/validation/linter-functions.mjs',
+  );
   const processRule = DefaultValidationService?.prototype?.processRule;
   const matchesTargetSpecs = DefaultValidationService?.matchesTargetSpecs;
-  if (typeof processRule !== 'function' || typeof matchesTargetSpecs !== 'function') {
+  if (
+    typeof processRule !== 'function' ||
+    typeof matchesTargetSpecs !== 'function' ||
+    !(standardLinterfunctionsMap instanceof Map)
+  ) {
     throw new Error(
-      'DefaultValidationService.prototype.processRule or matchesTargetSpecs is gone: move the coverage hook to where rules are processed now',
+      'DefaultValidationService.prototype.processRule, matchesTargetSpecs or standardLinterfunctionsMap is gone: move the coverage hook to where rules are processed now',
     );
   }
   // Each count follows the branch processRule takes, not only what the rule configures:
@@ -124,11 +141,14 @@ if (coveragePath) {
     }
     observedCalls += 1;
     const diagnosticsBefore = diagnostics.length;
+    const loggedBefore = loggedMessages.length;
     const result = processRule.apply(this, args);
     if (rule.target && matchesTargetSpecs(rule, namespace, specVersion)) {
       if (!isObjectElement(element)) countFeature('target on a non-object');
       else if (!element.hasKey(rule.target)) countFeature('missing target');
     }
+    // processRule logs only from its catch: a function or a condition that threw
+    if (loggedMessages.length > loggedBefore) countFeature('error caught and logged');
     if (diagnostics.length > diagnosticsBefore) {
       firedCodes.add(rule.code);
       if (rule.marker === 'key') countFeature('marker: key');
@@ -144,6 +164,10 @@ if (coveragePath) {
       if (rule.given && rule.givenFormat === 'JSONPATH') countFeature('given (JSONPath)');
       else if (rule.given) countFeature('given (semantic)');
       if (isRootElement(element)) countFeature('root element');
+      // a function found only in metadata.linterFunctions, as a host registers one
+      if (!standardLinterfunctionsMap.has(rule.linterFunction)) {
+        countFeature('registered function');
+      }
     }
     return result;
   };
@@ -170,20 +194,85 @@ const providerClasses = [
     }),
   )),
 ];
-const validatorProviders = providerClasses
-  .filter((ProviderClass) => typeof ProviderClass === 'function')
-  .map((ProviderClass) => new ProviderClass());
+const createLanguageService = (metadata) =>
+  entryModule.getLanguageService({
+    metadata,
+    validatorProviders: providerClasses
+      .filter((ProviderClass) => typeof ProviderClass === 'function')
+      .map((ProviderClass) => new ProviderClass()),
+    validationContext: {
+      jsonSchemaValidation: true,
+      semanticValidation: true,
+      referenceValidation: true,
+      semanticLinting: true,
+      betterAjvErrors: true,
+    },
+  });
 
-const languageService = entryModule.getLanguageService({
-  validatorProviders,
-  validationContext: {
-    jsonSchemaValidation: true,
-    semanticValidation: true,
-    referenceValidation: true,
-    semanticLinting: true,
-    betterAjvErrors: true,
-  },
-});
+const customMetadataFileName = 'custom-metadata.js';
+// The module's rules and functions, added per namespace to the build's own, as a host adds them.
+const readCustomMetadata = async (customMetadataFile) => {
+  const customMetadata = await import(pathToFileURL(customMetadataFile).href);
+  const exportedNames = Object.keys(customMetadata);
+  const unknownNames = exportedNames.filter((name) => !['rules', 'linterFunctions'].includes(name));
+  if (!customMetadata.rules || unknownNames.length > 0) {
+    throw new Error(
+      `${customMetadataFile} exports ${exportedNames.join(', ')}; it must export rules, and may export linterFunctions`,
+    );
+  }
+  const builtInMetadata = entryModule.config();
+  const rules = { ...builtInMetadata.rules };
+  for (const [namespace, formatMeta] of Object.entries(customMetadata.rules)) {
+    const builtInLint = rules[namespace]?.lint ?? [];
+    rules[namespace] = { ...rules[namespace], lint: [...builtInLint, ...(formatMeta.lint ?? [])] };
+  }
+  const linterFunctions = { ...builtInMetadata.linterFunctions };
+  for (const [namespace, functions] of Object.entries(customMetadata.linterFunctions ?? {})) {
+    linterFunctions[namespace] = { ...linterFunctions[namespace], ...functions };
+  }
+  return { ...builtInMetadata, rules, linterFunctions };
+};
+
+const isFixture = (fileName) => /\.(ya?ml|json)$/.test(fileName);
+const fixturesIn = (directory, { recursive }) =>
+  fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const entryPath = path.join(directory, entry.name);
+    if (entry.isDirectory()) return recursive ? fixturesIn(entryPath, { recursive }) : [];
+    return isFixture(entry.name) ? [entryPath] : [];
+  });
+const listedFixtures = (listedPath) => {
+  const listedFile = path.join(fixturesRoot, listedPath);
+  if (path.basename(listedPath) === customMetadataFileName) {
+    return fixturesIn(path.dirname(listedFile), { recursive: false });
+  }
+  return isFixture(listedPath) ? [listedFile] : [];
+};
+
+const fixtureFiles = [
+  ...new Set(
+    options.only
+      ? fs.readFileSync(options.only, 'utf8').split('\n').flatMap(listedFixtures)
+      : fixturesIn(fixturesRoot, { recursive: true }),
+  ),
+].sort();
+
+// One language service with the built-in rules, and one for each directory with custom rules.
+const builtInLanguageService = createLanguageService();
+const languageServices = new Map(
+  await Promise.all(
+    [...new Set(fixtureFiles.map((fixtureFile) => path.dirname(fixtureFile)))].map(
+      async (directory) => {
+        const customMetadataFile = path.join(directory, customMetadataFileName);
+        return [
+          directory,
+          fs.existsSync(customMetadataFile)
+            ? createLanguageService(await readCustomMetadata(customMetadataFile))
+            : builtInLanguageService,
+        ];
+      },
+    ),
+  ),
+);
 
 const maskTimestamps = (value) =>
   JSON.parse(
@@ -193,7 +282,6 @@ const maskTimestamps = (value) =>
   );
 
 // What the service logs is kept with the fixture, and kept out of this script's output.
-const loggedMessages = [];
 for (const level of ['error', 'warn', 'log', 'info', 'debug']) {
   console[level] = (...args) =>
     loggedMessages.push(`${level}: ${args.map(String).join(' ').slice(0, 300)}`);
@@ -207,23 +295,6 @@ const withTimeout = (promise, milliseconds) =>
     }),
   ]);
 
-const isFixture = (fileName) => /\.(ya?ml|json)$/.test(fileName);
-const collectFixtures = (directory) =>
-  fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-    const entryPath = path.join(directory, entry.name);
-    if (entry.isDirectory()) return collectFixtures(entryPath);
-    return isFixture(entry.name) ? [entryPath] : [];
-  });
-
-const fixtureFiles = (
-  options.only
-    ? fs
-        .readFileSync(options.only, 'utf8')
-        .split('\n')
-        .filter((line) => isFixture(line))
-        .map((line) => path.join(fixturesRoot, line))
-    : collectFixtures(fixturesRoot)
-).sort();
 const output = fs.createWriteStream(options.output);
 let documentVersion = 0;
 
@@ -239,6 +310,7 @@ for (const fixtureFile of fixtureFiles) {
   loggedMessages.length = 0;
   let record;
   try {
+    const languageService = languageServices.get(path.dirname(fixtureFile));
     const diagnostics = await withTimeout(languageService.doValidation(document), 60000);
     record = { file: currentFixture, diagnostics: maskTimestamps(diagnostics) };
   } catch (validationError) {
@@ -290,7 +362,7 @@ const writeCoverage = () => {
   );
   const lines = [
     `coverage: ${codesFired} of the ${ruleCodes.size} codes the loaded rules report fire on some fixture (the others are listed in ${coveragePath})`,
-    'rule processing branches taken: in diagnostics, except "missing target" and "target on a non-object", counted per rule call; then the fixtures they occur on',
+    'rule processing branches taken: in diagnostics, except "missing target", "target on a non-object" and "error caught and logged", counted per rule call; then the fixtures they occur on',
     ...ruleFeatures.map((feature) => {
       const counts = features[feature];
       const label = `${feature}:`.padEnd(26);
@@ -298,16 +370,23 @@ const writeCoverage = () => {
       return `  ${label}${String(counts.occurrences).padStart(7)} ${String(counts.fixtures).padStart(5)} fixtures${note}`;
     }),
   ];
-  if (!features['given (semantic)'].occurrences && !features['given (JSONPath)'].occurrences) {
-    lines.push(
-      '  (rules with given exist only in custom metadata, which this configuration does not load)',
-    );
-  }
   process.stdout.write(`${lines.join('\n')}\n`);
+  // Later changes to rule processing rely on every branch being exercised, so losing the last
+  // fixture that takes one fails the check.
+  const branchesNeverTaken = ruleFeatures.filter((feature) => features[feature].occurrences === 0);
+  if (branchesNeverTaken.length > 0) {
+    process.stderr.write(
+      `no fixture takes these branches of rule processing any more: ${branchesNeverTaken.join(', ')}; add a fixture that does (rules with given and registered functions come from a fixture directory's ${customMetadataFileName})\n`,
+    );
+    return false;
+  }
+  return true;
 };
 
 output.end(() => {
-  if (coveragePath) writeCoverage();
-  languageService.terminate?.();
-  process.exit(0);
+  const coverageComplete = coveragePath ? writeCoverage() : true;
+  for (const languageService of new Set([builtInLanguageService, ...languageServices.values()])) {
+    languageService.terminate?.();
+  }
+  process.exit(coverageComplete ? 0 : 1);
 });
