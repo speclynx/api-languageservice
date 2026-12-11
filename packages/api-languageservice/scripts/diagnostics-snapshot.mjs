@@ -125,8 +125,9 @@ if (coveragePath) {
       'DefaultValidationService.prototype.processRule, matchesTargetSpecs or standardLinterfunctionsMap is gone: move the coverage hook to where rules are processed now',
     );
   }
-  // Each count follows the branch processRule takes, not only what the rule configures:
-  // a value marker acts only on a present target, and a marker target only with a key marker.
+  // Each count follows the branch rule processing takes, not only what the rule configures: a
+  // value marker acts only on a present target, and a marker target only with a key marker, as
+  // toDiagnostic (rule-result.ts) builds the range. A change there needs these counts revisited.
   DefaultValidationService.prototype.processRule = function observedProcessRule(...args) {
     const [rule, diagnostics, , , element, namespace, specVersion] = args;
     const argumentsAsExpected =
