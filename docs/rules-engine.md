@@ -23,6 +23,10 @@ rule-runner.ts (runRules)
   symbols, caching the rules of each symbol for the run; the service supplies the rules,
   processes each one, and does its reference work at each element.
 
+rule-result.ts (RuleResult, toDiagnostic)
+  The record of one problem a rule found, and the LSP diagnostic built from it: the range,
+  moved by the rule's marker, and the code, message, severity, source and data.
+
 linter-functions.ts
   Provides the library of standard linter functions referenced by name in rule definitions.
 

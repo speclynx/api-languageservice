@@ -43,7 +43,6 @@ import {
   getSourceMap,
   getSpecVersion,
   isJsonDoc,
-  isMember,
   isObject,
   localReferencePointers,
   perfEnd,
@@ -58,6 +57,7 @@ import {
 import { createYamlAddChildEdit } from './add-child-edit.ts';
 import { standardLinterfunctionsMap } from './linter-functions.ts';
 import { FunctionTimes, RuleProcessingTimes, runRules } from './rule-runner.ts';
+import { toDiagnostic } from './rule-result.ts';
 
 enum PerfLabels {
   START = 'doValidation',
@@ -1056,59 +1056,15 @@ export class DefaultValidationService implements ValidationService {
             }
             if (meta.negate) lintRes = !lintRes;
             if (!lintRes) {
-              // add to diagnostics - compute source map lazily (only on failure)
+              // the range is computed only on failure
               const tSm = perfStats ? performance.now() : 0;
-              let lintSm = getSourceMap(element);
-              // check if root
-              if (!element.parent || element.parent.element === 'parseResult') {
-                // TODO use create
-                lintSm = {
-                  offset: 0,
-                  endOffset: textDocument.getText().length < 6 ? textDocument.getText().length : 5,
-                  length: textDocument.getText().length < 6 ? textDocument.getText().length : 5,
-                  column: 0,
-                  endColumn: 0,
-                  endLine: 0,
-                  line: 0,
-                };
-              }
-              if (meta.target) {
-                if (isObject(element) && element.hasKey(meta.target)) {
-                  if (meta.marker === 'key') {
-                    lintSm = getSourceMap(element.getMember(meta.target)!.key as Element);
-                  } else if (meta.marker === 'value') {
-                    lintSm = getSourceMap(element.get(meta.target) as Element);
-                  }
-                }
-              }
-              let markerElement: Element = element;
-              if (meta.markerTarget && meta.markerTarget.length > 0) {
-                if (isObject(element) && element.hasKey(meta.markerTarget)) {
-                  markerElement = element.get(meta.markerTarget)!;
-                }
-              }
-              if (meta.marker === 'key') {
-                const { parent } = markerElement;
-                if (parent && isMember(parent) && parent.key !== markerElement) {
-                  lintSm = getSourceMap(parent.key as Element);
-                }
-              }
-              const location = { offset: lintSm.offset, length: lintSm.length };
-              const range = Range.create(
-                textDocument.positionAt(location.offset),
-                textDocument.positionAt(location.offset + location.length),
-              );
-              const diagnostic = Diagnostic.create(
-                range,
-
-                meta.message!,
-                meta.severity,
-                meta.code,
-              );
-              diagnostic.source = meta.source;
-              if (meta.data) {
-                diagnostic.data = meta.data;
-              }
+              const diagnostic = toDiagnostic({
+                rule: meta,
+                element,
+                message: meta.message,
+                severity: meta.severity,
+                document: textDocument,
+              });
               if (perfStats) perfStats.sourceMapMs += performance.now() - tSm;
               diagnostics.push(diagnostic);
             }
