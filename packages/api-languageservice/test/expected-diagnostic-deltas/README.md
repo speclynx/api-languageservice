@@ -41,6 +41,6 @@ Three more keys cover the rest of what the check compares. `"reordered": true` s
 
 The reason names what the change carries out: an issue or defect id, an architecture decision, or a migration-guide entry. A fixture appears in one new entry only.
 
-A fixture the change edits or deletes is compared twice: in its new version, under its path, and in the merge base's version, under `merge base's version of <path>`, so that editing a fixture cannot hide what the change does to it. An entry lists either as needed.
+A fixture the change edits or deletes is compared twice: in its new version, under its path, and in the merge base's version, under `merge base's version of <path>`, so that editing a fixture cannot hide what the change does to it. Editing or deleting a directory's `custom-metadata.js`, whose rules and functions its fixtures are validated with, counts as editing each of them. An entry lists either as needed.
 
 There is no need to write an entry by hand. The check writes the differences it observed to `temp/built-in-diagnostics/observed-delta.json` in this format, with a reason to fill in, and the CI job keeps that folder as an artifact when it fails. Review it, write the reason, and add it here.

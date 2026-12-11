@@ -16,8 +16,10 @@
 # are snapshotted by this change's snapshot script over this change's fixtures, so
 # a new fixture is compared too and only the code differs. A fixture the change
 # edits or deletes is also snapshotted in the merge base's version, with both
-# builds, so editing a fixture cannot hide what a rule change does to it. The
-# snapshot of the change also prints what the fixtures exercise.
+# builds, so editing a fixture cannot hide what a rule change does to it; an
+# edited custom-metadata.js stands for the fixtures beside it. The snapshot of
+# the change also prints what the fixtures exercise, and fails when they no
+# longer take every branch of rule processing it counts.
 #
 # Entries are append-only: the check counts the entries the change adds, and
 # fails when it edits, renames or removes an existing one.

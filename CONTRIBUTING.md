@@ -169,7 +169,13 @@ why; the README there describes the format, and the check writes what it observe
 `packages/api-languageservice/temp/built-in-diagnostics/observed-delta.json` to start from (the CI
 job keeps that folder as an artifact when it fails). The check
 also prints what the fixtures exercise: how many of the codes the rules report fire, and which rule
-features diagnostics are built from.
+features diagnostics are built from, and it fails when no fixture takes one of those features any
+more. Rules with `given` and registered functions exist only in custom metadata: a fixture
+directory holding a `custom-metadata.js` has its fixtures validated with the `rules` the module
+exports, and the `linterFunctions` it may export, added to the built-in ones, each shaped as the
+setting of that name (see `packages/api-languageservice/test/fixtures/custom-rules/`). Its functions
+import nothing, so that they run on either build. Editing or deleting the module counts as editing
+every fixture beside it.
 
 ### Build artifacts
 

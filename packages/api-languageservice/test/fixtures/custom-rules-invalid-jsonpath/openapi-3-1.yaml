@@ -1,0 +1,6 @@
+# Validated with the rules of custom-metadata.js added to the built-in ones.
+openapi: 3.1.0
+info:
+  title: Not Camel Case # title-camel-case would report this, but the invalid expression before it stops it
+  version: 1.0.0
+paths: {}
