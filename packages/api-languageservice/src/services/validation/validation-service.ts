@@ -7,7 +7,7 @@ import {
   cloneDeep,
   isStringElement,
 } from '@speclynx/apidom-datamodel';
-import { type Path, findAtOffset, forEach } from '@speclynx/apidom-traverse';
+import { findAtOffset } from '@speclynx/apidom-traverse';
 import { toValue } from '@speclynx/apidom-core';
 import { CodeActionKind, CodeActionParams } from 'vscode-languageserver-protocol';
 import { evaluate } from '@speclynx/apidom-json-path';
@@ -50,6 +50,7 @@ import {
   getReferencedElementValue,
 } from '../../utils/utils.ts';
 import { standardLinterfunctionsMap } from './linter-functions.ts';
+import { FunctionTimes, RuleProcessingTimes, runRules } from './rule-runner.ts';
 
 enum PerfLabels {
   START = 'doValidation',
@@ -180,11 +181,7 @@ export class DefaultValidationService implements ValidationService {
     specVersion: string,
     validation: boolean,
     linting: boolean,
-    rulesCache: Map<string, LinterMeta[]>,
   ): LinterMeta[] {
-    const cached = rulesCache.get(symbol);
-    if (cached) return cached;
-
     let meta: LinterMeta[] = [];
     const metadataMap = doc.meta.get('metadataMap') as MetadataMap | undefined;
     const symbolMetadata = metadataMap?.[symbol];
@@ -203,12 +200,10 @@ export class DefaultValidationService implements ValidationService {
     // get namespace rules with `given` populated as array
     try {
       if (!this.settings?.metadata?.rules) {
-        rulesCache.set(symbol, meta);
         return meta;
       }
       const rules = this.settings?.metadata?.rules;
       if (!rules[docNs]?.lint) {
-        rulesCache.set(symbol, meta);
         return meta;
       }
       meta = meta.concat(
@@ -235,7 +230,6 @@ export class DefaultValidationService implements ValidationService {
     } catch (e) {
       error('error in retrieving semantic rules', e);
     }
-    rulesCache.set(symbol, meta);
     return meta;
   }
 
@@ -803,123 +797,54 @@ export class DefaultValidationService implements ValidationService {
     };
 
     const refElements: Element[] = [];
-    const rulesCache = new Map<string, LinterMeta[]>();
-    let elemCount = 0;
-    let rulesEvalCount = 0;
-    let processRuleCount = 0;
-    let processRuleTotalMs = 0;
-    let getLintRulesTotalMs = 0;
-    const perfStats = profiling ? { conditionsMs: 0, lintFuncMs: 0, sourceMapMs: 0 } : undefined;
-    const funcTimings = profiling
-      ? new Map<string, { calls: number; totalMs: number }>()
-      : undefined;
-
-    const lint = (path: Path<Element>) => {
-      if (profiling) elemCount++;
-      const element = path.node;
-      const referencedElement = getReferencedElementValue(element);
-      // a non-string `$ref` is not a reference; type rules report it
-      if (
-        referencedElement.length > 0 &&
-        isObject(element) &&
-        isStringElement(element.get('$ref')) &&
-        !sameDocumentRefsOnly &&
-        (refValidationMode === ReferenceValidationMode.APIDOM_INDIRECT_EXTERNAL ||
-          (toValue(element.get('$ref')) as string).startsWith('#'))
-      ) {
-        refElements.push(element);
-      }
-      if (referencedElement.length > 0) {
-        // legacy lint local references
-        if (isObject(element) && isStringElement(element.get('$ref'))) {
-          if (semanticRefValidationEnabled) {
-            // TODO get ref value from metadata or in adapter
-            diagnostics.push(...lintReference(api, referencedElement, element.get('$ref')!));
-          }
+    runRules(api, {
+      processRules: semanticValidationEnabled || semanticLintingEnabled,
+      rulesForSymbol: (symbol) =>
+        this.getLintingRulesSemantic(
+          api,
+          symbol,
+          docNs,
+          specVersion,
+          semanticValidationEnabled,
+          semanticLintingEnabled,
+        ),
+      processRule: (meta, element, perfStats, funcTimings) =>
+        this.processRule(
+          meta,
+          diagnostics,
+          textDocument,
+          api,
+          element,
+          docNs,
+          specVersion,
+          perfStats,
+          funcTimings,
+        ),
+      visitElement: (element, referencedElement) => {
+        // a non-string `$ref` is not a reference; type rules report it
+        if (
+          referencedElement.length > 0 &&
+          isObject(element) &&
+          isStringElement(element.get('$ref')) &&
+          !sameDocumentRefsOnly &&
+          (refValidationMode === ReferenceValidationMode.APIDOM_INDIRECT_EXTERNAL ||
+            (toValue(element.get('$ref')) as string).startsWith('#'))
+        ) {
+          refElements.push(element);
         }
-      }
-      if (element.classes) {
-        // Build deduplicated symbol set for rule lookup
-        const seen = new Set<string>();
-        const symbols: string[] = ['*'];
-        seen.add('*');
-
-        if (referencedElement.length > 0 && !seen.has(referencedElement)) {
-          symbols.push(referencedElement);
-          seen.add(referencedElement);
-        }
-        if (!seen.has(element.element)) {
-          symbols.push(element.element);
-          seen.add(element.element);
-        }
-        for (const cls of element.classes as string[]) {
-          if (!seen.has(cls)) {
-            symbols.push(cls);
-            seen.add(cls);
-          }
-        }
-
-        if (semanticValidationEnabled || semanticLintingEnabled) {
-          for (const s of symbols) {
-            const tGetRules = profiling ? performance.now() : 0;
-            const semanticLintingRules = this.getLintingRulesSemantic(
-              api,
-              s,
-              docNs,
-              specVersion,
-              semanticValidationEnabled,
-              semanticLintingEnabled,
-              rulesCache,
-            );
-            if (profiling) {
-              getLintRulesTotalMs += performance.now() - tGetRules;
-              rulesEvalCount += semanticLintingRules.length;
-            }
-            for (const meta of semanticLintingRules) {
-              if (profiling) processRuleCount++;
-              const tRule = profiling ? performance.now() : 0;
-              this.processRule(
-                meta,
-                diagnostics,
-                textDocument,
-                api,
-                element,
-                docNs,
-                specVersion,
-                perfStats,
-                funcTimings,
-              );
-              if (profiling) processRuleTotalMs += performance.now() - tRule;
+        if (referencedElement.length > 0) {
+          // legacy lint local references
+          if (isObject(element) && isStringElement(element.get('$ref'))) {
+            if (semanticRefValidationEnabled) {
+              // TODO get ref value from metadata or in adapter
+              diagnostics.push(...lintReference(api, referencedElement, element.get('$ref')!));
             }
           }
         }
-      }
-    };
-    const tForEach = profiling ? performance.now() : 0;
-    forEach(api, lint);
-    if (profiling) {
-      const forEachDuration = performance.now() - tForEach;
-      debug(
-        `[perf] doValidation: forEach traversal took ${forEachDuration.toFixed(2)}ms`,
-        `| elements: ${elemCount}`,
-        `| rulesEvaluated: ${rulesEvalCount}`,
-        `| processRuleCalls: ${processRuleCount}`,
-        `| processRuleTotal: ${processRuleTotalMs.toFixed(2)}ms`,
-        `| getLintRulesTotal: ${getLintRulesTotalMs.toFixed(2)}ms`,
-        `| conditionsTotal: ${perfStats!.conditionsMs.toFixed(2)}ms`,
-        `| lintFuncTotal: ${perfStats!.lintFuncMs.toFixed(2)}ms`,
-        `| sourceMapTotal: ${perfStats!.sourceMapMs.toFixed(2)}ms`,
-        `| diagnostics: ${diagnostics.length}`,
-        `| rulesCached: ${rulesCache.size}`,
-      );
-      // Log per-function timing breakdown sorted by total time
-      const sortedFuncs = [...funcTimings!.entries()].sort((a, b) => b[1].totalMs - a[1].totalMs);
-      for (const [name, stats] of sortedFuncs) {
-        debug(
-          `[perf]   func ${name}: ${stats.totalMs.toFixed(2)}ms (${stats.calls} calls, ${((stats.totalMs / stats.calls) * 1000).toFixed(1)}us/call)`,
-        );
-      }
-    }
+      },
+      profiling,
+      resultCount: () => diagnostics.length,
+    });
     const tRefValidation = profiling ? performance.now() : 0;
     if (refValidationMode !== ReferenceValidationMode.LEGACY && semanticRefValidationEnabled) {
       if (refValidationSerialProcessing) {
@@ -1048,8 +973,8 @@ export class DefaultValidationService implements ValidationService {
     element: Element,
     docNs: string,
     specVersion: string,
-    perfStats?: { conditionsMs: number; lintFuncMs: number; sourceMapMs: number },
-    funcTimings?: Map<string, { calls: number; totalMs: number }>,
+    perfStats?: RuleProcessingTimes,
+    funcTimings?: FunctionTimes,
   ): void {
     if (!DefaultValidationService.matchesTargetSpecs(meta, docNs, specVersion)) {
       return;
