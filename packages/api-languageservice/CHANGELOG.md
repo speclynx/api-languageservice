@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.8](https://github.com/speclynx/api-languageservice/compare/v3.0.7...v3.0.8) (2026-12-13)
+
+### Bug Fixes
+
+- **deps:** update ApiDOM to 7.2.0 ([63b37d9](https://github.com/speclynx/api-languageservice/commit/63b37d9da1fd3863dba154442fad6639def9d6d2))
+- **deps:** update ApiDOM to 7.4.1 and jsonpath to v5 ([#147](https://github.com/speclynx/api-languageservice/issues/147)) ([6e8aeec](https://github.com/speclynx/api-languageservice/commit/6e8aeece80bf9976b6486d78623404ba6e02a776))
+- keep the document cache and metadata across configure() ([8958e97](https://github.com/speclynx/api-languageservice/commit/8958e973e6c656f08f244c548bf8eea4abe2ff17))
+
 ## [3.0.7](https://github.com/speclynx/api-languageservice/compare/v3.0.6...v3.0.7) (2026-11-26)
 
 ### Bug Fixes
