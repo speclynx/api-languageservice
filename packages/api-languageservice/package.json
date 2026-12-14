@@ -222,7 +222,7 @@
     "postpack": "rimraf NOTICE LICENSES"
   },
   "dependencies": {
-    "@babel/runtime-corejs3": "^8.1.3",
+    "@babel/runtime-corejs3": "^8.1.7",
     "@speclynx/apidom-core": "^7.4.1",
     "@speclynx/apidom-datamodel": "^7.4.1",
     "@speclynx/apidom-json-path": "^7.4.1",
