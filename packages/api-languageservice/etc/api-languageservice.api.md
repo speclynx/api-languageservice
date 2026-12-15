@@ -256,8 +256,6 @@ export enum ApilintCodes {
     // (undocumented)
     ARAZZO_REUSABLE_FIELD_REFERENCE_TYPE = 9140101,
     // (undocumented)
-    ARAZZO_REUSABLE_FIELD_VALUE_TYPE = 9140200,
-    // (undocumented)
     ARAZZO_SELECTOR = 9150000,
     // (undocumented)
     ARAZZO_SELECTOR_FIELD_CONTEXT_TYPE = 9150101,

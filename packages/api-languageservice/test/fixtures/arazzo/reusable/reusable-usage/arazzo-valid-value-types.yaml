@@ -1,0 +1,62 @@
+arazzo: 1.0.1
+info:
+  title: Sample Arazzo Workflow
+  version: 1.0.1
+  description: A detailed description
+  summary: A sample workflow for testing
+sourceDescriptions:
+  - name: petStore
+    type: openapi
+    url: ./petstore-openapi.yaml
+components:
+  parameters:
+    string:
+      name: string
+      in: query
+      value: default
+    number:
+      name: number
+      in: query
+      value: default
+    boolean:
+      name: boolean
+      in: query
+      value: default
+    object:
+      name: object
+      in: query
+      value: default
+    array:
+      name: array
+      in: query
+      value: default
+    nothing:
+      name: nothing
+      in: query
+      value: default
+workflows:
+  - workflowId: get-pets-workflow
+    summary: A workflow summary
+    description: A workflow description
+    steps:
+      - stepId: get-pets
+        description: A step description
+        operationId: $sourceDescriptions.petStore.getPets
+        parameters:
+          - reference: $components.parameters.string
+            value: text
+          - reference: $components.parameters.number
+            value: 1
+          - reference: $components.parameters.boolean
+            value: true
+          - reference: $components.parameters.object
+            value:
+              limit: 1
+          - reference: $components.parameters.array
+            value:
+              - 1
+              - 2
+          - reference: $components.parameters.nothing
+            value: null
+        successCriteria:
+          - condition: $statusCode == 200
