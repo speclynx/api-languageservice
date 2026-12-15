@@ -721,8 +721,16 @@
           "type": "string"
         },
         "value": {
+          "$comment": "Differs from the published 2025-10-15 schema, which accepts only strings, while the specification allows any type",
           "description": "The value set within the target location",
-          "type": "string"
+          "type": [
+            "string",
+            "boolean",
+            "object",
+            "array",
+            "number",
+            "null"
+          ]
         }
       },
       "required": [

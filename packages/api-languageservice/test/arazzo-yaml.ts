@@ -278,4 +278,52 @@ workflows:
 
     languageService.terminate();
   });
+
+  it('test JSON Schema validation accepts any type of payload replacement value (YAML)', async function () {
+    const arazzoYaml = `arazzo: 1.0.1
+info:
+  title: Sample Arazzo Workflow
+  version: 1.0.0
+sourceDescriptions:
+  - name: petStore
+    type: openapi
+    url: ./petstore-openapi.yaml
+workflows:
+  - workflowId: update-pet-workflow
+    steps:
+      - stepId: update-pet
+        operationId: updatePet
+        requestBody:
+          contentType: application/json
+          payload: {}
+          replacements:
+            - { target: /string, value: literal }
+            - { target: /boolean, value: true }
+            - { target: /object, value: { foo: bar } }
+            - { target: /array, value: [1, 2] }
+            - { target: /number, value: 10 }
+            - { target: /null, value: null }
+`;
+
+    const languageService: LanguageService = getLanguageService({
+      metadata: metadata(),
+      validatorProviders: [new Arazzo1JsonSchemaValidationProvider()],
+      validationContext: {
+        jsonSchemaValidation: true,
+        semanticValidation: true,
+        referenceValidation: false,
+        semanticLinting: true,
+      },
+      performanceLogs: logPerformance,
+      logLevel,
+    });
+    const result = await languageService.doValidation(
+      TextDocument.create('foo://bar/arazzo-replacements.yaml', 'yaml', 0, arazzoYaml),
+      { comments: DiagnosticSeverity.Error, maxNumberOfProblems: 100, relatedInformation: false },
+    );
+    const errors = result.filter((d) => d.severity === DiagnosticSeverity.Error);
+    assert.deepEqual(errors, []);
+
+    languageService.terminate();
+  });
 });
