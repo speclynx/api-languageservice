@@ -884,12 +884,14 @@
           ]
         },
         "value": {
+          "$comment": "Differs from the published 2026-04-15 schema, which rejects plain objects: https://github.com/OAI/Arazzo-Specification/issues/559",
           "description": "The value to pass in the parameter",
-          "oneOf": [
+          "anyOf": [
             {
               "type": [
                 "string",
                 "boolean",
+                "object",
                 "array",
                 "number",
                 "null"
@@ -922,10 +924,18 @@
           "$ref": "#/$defs/selector-type"
         },
         "value": {
+          "$comment": "Differs from the published 2026-04-15 schema, which accepts only strings and Selector Objects; corrected in v1.1-dev",
           "description": "The value to set at the location defined by the target. May be a literal, a runtime expression string, or a selector object.\n",
-          "oneOf": [
+          "anyOf": [
             {
-              "type": "string"
+              "type": [
+                "string",
+                "boolean",
+                "object",
+                "array",
+                "number",
+                "null"
+              ]
             },
             {
               "$ref": "#/$defs/selector-object"
