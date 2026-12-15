@@ -102,6 +102,24 @@ describe('test-arazzo-linting-reusable', function () {
     relatedInformation: false,
   };
 
+  // the spec allows a Reusable Object's `value` to be of any type
+  it('Reusable Object value of any type reports no errors', async function () {
+    const doc: TextDocument = TextDocument.create(
+      'foo://bar/reusable-usage-value-types.yaml',
+      'yaml',
+      0,
+      readFixture('arazzo-valid-value-types.yaml'),
+    );
+
+    const languageService: LanguageService = getLanguageService(context);
+
+    const result = await languageService.doValidation(doc, validationContext);
+    const errors = result.filter((d) => d.severity === DiagnosticSeverity.Error);
+    assert.deepEqual(errors, []);
+
+    languageService.terminate();
+  });
+
   ['arazzo-valid.yaml', 'arazzo-valid-1.0.0.yaml'].forEach((fixture) => {
     it(`Reusable Objects are not linted as parameter/successAction/failureAction (${fixture})`, async function () {
       const doc: TextDocument = TextDocument.create(

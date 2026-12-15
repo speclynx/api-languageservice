@@ -1,0 +1,94 @@
+{
+  "reason": "A Reusable Object value may be of any type, so the rule requiring a string is dropped (defect fix, issue #148)",
+  "fixtures": {
+    "arazzo/reusable/reusable-usage/arazzo-valid-value-types.yaml": {
+      "removed": [
+        {
+          "range": {
+            "start": {
+              "line": 48,
+              "character": 19
+            },
+            "end": {
+              "line": 48,
+              "character": 20
+            }
+          },
+          "message": "value must be a string",
+          "severity": 1,
+          "code": 9140200,
+          "source": "apilint",
+          "data": {}
+        },
+        {
+          "range": {
+            "start": {
+              "line": 50,
+              "character": 19
+            },
+            "end": {
+              "line": 50,
+              "character": 23
+            }
+          },
+          "message": "value must be a string",
+          "severity": 1,
+          "code": 9140200,
+          "source": "apilint",
+          "data": {}
+        },
+        {
+          "range": {
+            "start": {
+              "line": 53,
+              "character": 14
+            },
+            "end": {
+              "line": 53,
+              "character": 22
+            }
+          },
+          "message": "value must be a string",
+          "severity": 1,
+          "code": 9140200,
+          "source": "apilint",
+          "data": {}
+        },
+        {
+          "range": {
+            "start": {
+              "line": 56,
+              "character": 14
+            },
+            "end": {
+              "line": 57,
+              "character": 17
+            }
+          },
+          "message": "value must be a string",
+          "severity": 1,
+          "code": 9140200,
+          "source": "apilint",
+          "data": {}
+        },
+        {
+          "range": {
+            "start": {
+              "line": 59,
+              "character": 19
+            },
+            "end": {
+              "line": 59,
+              "character": 23
+            }
+          },
+          "message": "value must be a string",
+          "severity": 1,
+          "code": 9140200,
+          "source": "apilint",
+          "data": {}
+        }
+      ]
+    }
+  }
+}
