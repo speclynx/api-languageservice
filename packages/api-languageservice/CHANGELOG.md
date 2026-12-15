@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.0.9](https://github.com/speclynx/api-languageservice/compare/v3.0.8...v3.0.9) (2026-12-15)
+
+### Bug Fixes
+
+- **arazzo:** accept any type of value in the JSON Schemas ([0357484](https://github.com/speclynx/api-languageservice/commit/0357484cf8439aeb2772eadd1a66db307ba2cb65)), closes [OAI/Arazzo-Specification#559](https://github.com/OAI/Arazzo-Specification/issues/559)
+- **arazzo:** accept any type of value on a Reusable Object ([e71942e](https://github.com/speclynx/api-languageservice/commit/e71942ea1ecdc198a8663443980a39c15e371b41)), closes [#148](https://github.com/speclynx/api-languageservice/issues/148)
+- **arazzo:** count only workflows toward workflowId uniqueness ([7c5c4f7](https://github.com/speclynx/api-languageservice/commit/7c5c4f71dbafd5eeb9f6b75e6d725cc7abf227ae)), closes [#108](https://github.com/speclynx/api-languageservice/issues/108)
+- **arazzo:** report a reference in an entry of components ([74792b9](https://github.com/speclynx/api-languageservice/commit/74792b9ced127fcbd4ea7a8d38be0889893898e0))
+- **arazzo:** require version on Expression Type Objects in 1.1 ([92dc33b](https://github.com/speclynx/api-languageservice/commit/92dc33b6f73f3fdd5c098d06a2d1894ca4d71c10)), closes [#155](https://github.com/speclynx/api-languageservice/issues/155)
+- **asyncapi:** report messages that share a messageId ([398e03a](https://github.com/speclynx/api-languageservice/commit/398e03a2563d6fdf5eaeae32651a42143c4d9639)), closes [#153](https://github.com/speclynx/api-languageservice/issues/153)
+- **validation:** keep YAML valid when a quick fix adds a child ([9269a3d](https://github.com/speclynx/api-languageservice/commit/9269a3de09f1cce839178cc4ef9aa48d74968734))
+
 ## [3.0.8](https://github.com/speclynx/api-languageservice/compare/v3.0.7...v3.0.8) (2026-12-13)
 
 ### Bug Fixes
