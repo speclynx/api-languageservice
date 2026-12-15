@@ -1,0 +1,55 @@
+arazzo: 1.0.1
+info:
+  title: Sample Arazzo Workflow
+  version: 1.0.1
+  description: A detailed description
+  summary: A sample workflow for testing
+sourceDescriptions:
+  - name: petStore
+    type: openapi
+    url: ./petstore-openapi.yaml
+workflows:
+  - workflowId: main-workflow
+    description: Calls the other workflows from a step, a success action and a failure action
+    summary: Calls other workflows
+    steps:
+      - stepId: call-workflow
+        description: Call a workflow
+        workflowId: called-by-step
+        successCriteria:
+          - condition: $statusCode == 200
+        onSuccess:
+          - name: go-on
+            type: goto
+            workflowId: called-by-success-action
+        onFailure:
+          - name: recover
+            type: goto
+            workflowId: called-by-failure-action
+  - workflowId: called-by-step
+    description: A called workflow
+    summary: A called workflow
+    steps:
+      - stepId: get-pets
+        description: Fetch the pets
+        operationId: $sourceDescriptions.petStore.getPets
+        successCriteria:
+          - condition: $statusCode == 200
+  - workflowId: called-by-success-action
+    description: A called workflow
+    summary: A called workflow
+    steps:
+      - stepId: get-pets
+        description: Fetch the pets
+        operationId: $sourceDescriptions.petStore.getPets
+        successCriteria:
+          - condition: $statusCode == 200
+  - workflowId: called-by-failure-action
+    description: A called workflow
+    summary: A called workflow
+    steps:
+      - stepId: get-pets
+        description: Fetch the pets
+        operationId: $sourceDescriptions.petStore.getPets
+        successCriteria:
+          - condition: $statusCode == 200

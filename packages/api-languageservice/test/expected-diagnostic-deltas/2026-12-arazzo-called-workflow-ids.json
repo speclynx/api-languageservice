@@ -1,0 +1,165 @@
+{
+  "reason": "Only workflows count toward the uniqueness of workflowId, not the steps and actions calling them (defect fix, issue #108)",
+  "fixtures": {
+    "arazzo/failureAction/ARAZZO_FAILURE_ACTION_FIELD_WORKFLOW_ID_MUTUALLY_EXCLUSIVE/arazzo-invalid.yaml": {
+      "removed": [
+        {
+          "range": {
+            "start": {
+              "line": 11,
+              "character": 16
+            },
+            "end": {
+              "line": 11,
+              "character": 32
+            }
+          },
+          "message": "Every workflow must have a unique 'workflowId'.",
+          "severity": 1,
+          "code": 9040103,
+          "source": "apilint",
+          "data": {}
+        }
+      ]
+    },
+    "arazzo/failureAction/ARAZZO_FAILURE_ACTION_FIELD_WORKFLOW_ID_RESOLVED/arazzo-valid.yaml": {
+      "removed": [
+        {
+          "range": {
+            "start": {
+              "line": 14,
+              "character": 16
+            },
+            "end": {
+              "line": 14,
+              "character": 33
+            }
+          },
+          "message": "Every workflow must have a unique 'workflowId'.",
+          "severity": 1,
+          "code": 9040103,
+          "source": "apilint",
+          "data": {}
+        }
+      ]
+    },
+    "arazzo/step/ARAZZO_STEP_FIELD_WORKFLOW_ID_RESOLVED/arazzo-valid.yaml": {
+      "removed": [
+        {
+          "range": {
+            "start": {
+              "line": 14,
+              "character": 16
+            },
+            "end": {
+              "line": 14,
+              "character": 31
+            }
+          },
+          "message": "Every workflow must have a unique 'workflowId'.",
+          "severity": 1,
+          "code": 9040103,
+          "source": "apilint",
+          "data": {}
+        }
+      ]
+    },
+    "arazzo/successAction/ARAZZO_SUCCESS_ACTION_FIELD_WORKFLOW_ID_MUTUALLY_EXCLUSIVE/arazzo-invalid.yaml": {
+      "removed": [
+        {
+          "range": {
+            "start": {
+              "line": 11,
+              "character": 16
+            },
+            "end": {
+              "line": 11,
+              "character": 32
+            }
+          },
+          "message": "Every workflow must have a unique 'workflowId'.",
+          "severity": 1,
+          "code": 9040103,
+          "source": "apilint",
+          "data": {}
+        }
+      ]
+    },
+    "arazzo/successAction/ARAZZO_SUCCESS_ACTION_FIELD_WORKFLOW_ID_RESOLVED/arazzo-valid.yaml": {
+      "removed": [
+        {
+          "range": {
+            "start": {
+              "line": 14,
+              "character": 16
+            },
+            "end": {
+              "line": 14,
+              "character": 33
+            }
+          },
+          "message": "Every workflow must have a unique 'workflowId'.",
+          "severity": 1,
+          "code": 9040103,
+          "source": "apilint",
+          "data": {}
+        }
+      ]
+    },
+    "arazzo/workflow/ARAZZO_WORKFLOW_FIELD_WORKFLOW_ID_UNIQUE/arazzo-valid-called-workflows.yaml": {
+      "removed": [
+        {
+          "range": {
+            "start": {
+              "line": 28,
+              "character": 16
+            },
+            "end": {
+              "line": 28,
+              "character": 30
+            }
+          },
+          "message": "Every workflow must have a unique 'workflowId'.",
+          "severity": 1,
+          "code": 9040103,
+          "source": "apilint",
+          "data": {}
+        },
+        {
+          "range": {
+            "start": {
+              "line": 37,
+              "character": 16
+            },
+            "end": {
+              "line": 37,
+              "character": 40
+            }
+          },
+          "message": "Every workflow must have a unique 'workflowId'.",
+          "severity": 1,
+          "code": 9040103,
+          "source": "apilint",
+          "data": {}
+        },
+        {
+          "range": {
+            "start": {
+              "line": 46,
+              "character": 16
+            },
+            "end": {
+              "line": 46,
+              "character": 40
+            }
+          },
+          "message": "Every workflow must have a unique 'workflowId'.",
+          "severity": 1,
+          "code": 9040103,
+          "source": "apilint",
+          "data": {}
+        }
+      ]
+    }
+  }
+}

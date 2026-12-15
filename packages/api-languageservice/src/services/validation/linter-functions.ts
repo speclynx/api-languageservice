@@ -73,10 +73,9 @@ function getUniquenessIndex(
   forEach(api, (path) => {
     const el = path.node;
     const matchesElement = classesSet.has(el.element);
-    const matchesClasses =
-      !matchesElement &&
-      el.classes &&
-      (getClassesValue(el) as string[]).every((v) => classesSet.has(v));
+    const classes = matchesElement ? [] : getClassesValue(el);
+    // `every` holds for an empty list, so an element without classes must not match by them
+    const matchesClasses = classes.length > 0 && classes.every((v) => classesSet.has(v));
     if ((matchesElement || matchesClasses) && isObject(el) && el.hasKey(key)) {
       const val = toValue(el.get(key));
       valueCountMap!.set(val, (valueCountMap!.get(val) || 0) + 1);
