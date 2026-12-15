@@ -1,0 +1,77 @@
+{
+  "reason": "AsyncAPI 2.4 to 2.6 messages sharing a messageId are reported; the rule existed but was not registered (issue #153)",
+  "fixtures": {
+    "async/message/message-id-duplicate.yaml": {
+      "added": [
+        {
+          "range": {
+            "start": {
+              "line": 10,
+              "character": 12
+            },
+            "end": {
+              "line": 10,
+              "character": 21
+            }
+          },
+          "message": "'messageId' must be unique among all messages",
+          "severity": 1,
+          "code": 210101,
+          "source": "apilint",
+          "data": {}
+        },
+        {
+          "range": {
+            "start": {
+              "line": 13,
+              "character": 12
+            },
+            "end": {
+              "line": 13,
+              "character": 21
+            }
+          },
+          "message": "'messageId' must be unique among all messages",
+          "severity": 1,
+          "code": 210101,
+          "source": "apilint",
+          "data": {}
+        },
+        {
+          "range": {
+            "start": {
+              "line": 20,
+              "character": 8
+            },
+            "end": {
+              "line": 20,
+              "character": 17
+            }
+          },
+          "message": "'messageId' must be unique among all messages",
+          "severity": 1,
+          "code": 210101,
+          "source": "apilint",
+          "data": {}
+        },
+        {
+          "range": {
+            "start": {
+              "line": 26,
+              "character": 6
+            },
+            "end": {
+              "line": 26,
+              "character": 15
+            }
+          },
+          "message": "'messageId' must be unique among all messages",
+          "severity": 1,
+          "code": 210101,
+          "source": "apilint",
+          "data": {}
+        }
+      ]
+    }
+  }
+}
