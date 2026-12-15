@@ -2,7 +2,7 @@ import typeRequiredLint from './type--required.ts';
 import typeTypeLint from './type--type.ts';
 import typeEquals10Lint from './type--equals-1-0.ts';
 import typeEquals11Lint from './type--equals-1-1.ts';
-import versionRequired10Lint from './version--required-1-0.ts';
+import versionRequiredLint from './version--required.ts';
 import versionTypeLint from './version--type.ts';
 import versionEqualsJsonpathLint from './version--equals-jsonpath.ts';
 import versionEqualsXpathLint from './version--equals-xpath.ts';
@@ -14,7 +14,7 @@ const lints = [
   typeTypeLint,
   typeEquals10Lint,
   typeEquals11Lint,
-  versionRequired10Lint,
+  versionRequiredLint,
   versionTypeLint,
   versionEqualsJsonpathLint,
   versionEqualsXpathLint,

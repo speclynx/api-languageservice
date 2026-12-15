@@ -143,16 +143,10 @@ describe('test-arazzo-linting-expressionType', function () {
     languageService.terminate();
   });
 
-  it('test ARAZZO_EXPRESSION_TYPE_FIELD_VERSION_REQUIRED still fires on Arazzo 1.0', async function () {
-    // Arazzo 1.0's official schema unconditionally requires `version` on expressionType.
-    const validationContext: ValidationContext = {
-      comments: DiagnosticSeverity.Error,
-      maxNumberOfProblems: 100,
-      relatedInformation: false,
-    };
-
-    const spec = `
-arazzo: 1.0.0
+  for (const version of ['1.0.0', '1.0.1', '1.1.0']) {
+    it(`test ARAZZO_EXPRESSION_TYPE_FIELD_VERSION_REQUIRED in Arazzo ${version}`, async function () {
+      const spec = `
+arazzo: ${version}
 info:
   title: Sample Arazzo Workflow
   version: 1.0.0
@@ -166,33 +160,35 @@ workflows:
       - stepId: get-pet
         operationId: $sourceDescriptions.petStore.getPetById
         successCriteria:
-          - condition: $statusCode == 200
+          - condition: /pet/id
             context: $response.body
             type:
               type: xpath
+          - condition: /pet/id
+            context: $response.body
+            type:
+              type: xpath
+              version: xpath-30
+          - condition: /pet/id
+            context: $response.body
+            type: xpath
 `;
-    const doc = TextDocument.create('foo://bar/invalid.yaml', 'yaml', 0, spec);
+      const languageService: LanguageService = getLanguageService(context);
+      const result = await languageService.doValidation(
+        TextDocument.create('foo://bar/criterion.yaml', 'yaml', 0, spec),
+        { comments: DiagnosticSeverity.Error, maxNumberOfProblems: 100, relatedInformation: false },
+      );
+      const errors = result.filter((d) => d.severity === DiagnosticSeverity.Error);
+      assert.deepEqual(
+        errors.map(({ code, range }) => ({ code, line: range.start.line })),
+        [{ code: codes.ARAZZO_EXPRESSION_TYPE_FIELD_VERSION_REQUIRED, line: 17 }],
+      );
 
-    const languageService: LanguageService = getLanguageService(context);
-    const result = await languageService.doValidation(doc, validationContext);
-    assert(
-      result.some((d) => d.code === codes.ARAZZO_EXPRESSION_TYPE_FIELD_VERSION_REQUIRED),
-      `Expected ARAZZO_EXPRESSION_TYPE_FIELD_VERSION_REQUIRED error, got: ${JSON.stringify(result)}`,
-    );
+      languageService.terminate();
+    });
+  }
 
-    languageService.terminate();
-  });
-
-  it('test ARAZZO_EXPRESSION_TYPE_FIELD_VERSION_REQUIRED no longer fires on Arazzo 1.1', async function () {
-    // Arazzo 1.1's spec description makes `version` optional ("a default value is assumed
-    // based on the expression type"), even though the vendored 1.1 schema still lists it as
-    // required - this rule intentionally follows the description, not the schema, for 1.1.
-    const validationContext: ValidationContext = {
-      comments: DiagnosticSeverity.Error,
-      maxNumberOfProblems: 100,
-      relatedInformation: false,
-    };
-
+  it('test ARAZZO_EXPRESSION_TYPE_FIELD_VERSION_REQUIRED in selectors (Arazzo 1.1)', async function () {
     const spec = `
 arazzo: 1.1.0
 info:
@@ -203,23 +199,43 @@ sourceDescriptions:
     type: openapi
     url: ./petstore-openapi.yaml
 workflows:
-  - workflowId: get-pet-workflow
+  - workflowId: update-pet-workflow
     steps:
-      - stepId: get-pet
-        operationId: $sourceDescriptions.petStore.getPetById
-        successCriteria:
-          - condition: $statusCode == 200
+      - stepId: update-pet
+        operationId: $sourceDescriptions.petStore.updatePet
+        parameters:
+          - name: petId
+            in: path
+            value: { context: $inputs.pet, selector: $.id, type: { type: jsonpath } }
+        requestBody:
+          contentType: application/json
+          payload: { name: old }
+          replacements:
+            - target: $.name
+              targetSelectorType: { type: jsonpath }
+              value: { context: $inputs.pet, selector: /name, type: { type: jsonpointer } }
+            - target: $.name
+              targetSelectorType: jsonpath
+              value: { context: $inputs.pet, selector: /name, type: jsonpointer }
+        outputs:
+          name: { context: $response.body, selector: $.name, type: { type: jsonpath } }
+          id:
             context: $response.body
-            type:
-              type: jsonpointer
+            selector: $.id
+            type: { type: jsonpath, version: rfc9535 }
 `;
-    const doc = TextDocument.create('foo://bar/valid.yaml', 'yaml', 0, spec);
-
     const languageService: LanguageService = getLanguageService(context);
-    const result = await languageService.doValidation(doc, validationContext);
-    assert.isFalse(
-      result.some((d) => d.code === codes.ARAZZO_EXPRESSION_TYPE_FIELD_VERSION_REQUIRED),
-      `Expected no ARAZZO_EXPRESSION_TYPE_FIELD_VERSION_REQUIRED error, got: ${JSON.stringify(result)}`,
+    const result = await languageService.doValidation(
+      TextDocument.create('foo://bar/selectors.yaml', 'yaml', 0, spec),
+      { comments: DiagnosticSeverity.Error, maxNumberOfProblems: 100, relatedInformation: false },
+    );
+    const errors = result.filter((d) => d.severity === DiagnosticSeverity.Error);
+    assert.deepEqual(
+      errors.map(({ code, range }) => ({ code, line: range.start.line })),
+      [17, 23, 24, 29].map((line) => ({
+        code: codes.ARAZZO_EXPRESSION_TYPE_FIELD_VERSION_REQUIRED,
+        line,
+      })),
     );
 
     languageService.terminate();
