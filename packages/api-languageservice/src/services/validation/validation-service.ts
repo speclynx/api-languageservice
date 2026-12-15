@@ -1,4 +1,10 @@
-import { CodeAction, Diagnostic, DiagnosticSeverity, Range } from 'vscode-languageserver-types';
+import {
+  CodeAction,
+  Diagnostic,
+  DiagnosticSeverity,
+  Range,
+  TextEdit,
+} from 'vscode-languageserver-types';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import {
   Element,
@@ -49,6 +55,7 @@ import {
   info,
   getReferencedElementValue,
 } from '../../utils/utils.ts';
+import { createYamlAddChildEdit } from './add-child-edit.ts';
 import { standardLinterfunctionsMap } from './linter-functions.ts';
 import { FunctionTimes, RuleProcessingTimes, runRules } from './rule-runner.ts';
 
@@ -1158,6 +1165,13 @@ export class DefaultValidationService implements ValidationService {
     }
   }
 
+  /** Whether the rule a diagnostic comes from is one of the rules of an element. */
+  private hasLintRule(lang: string, element: Element, diagnostic: Diagnostic): boolean {
+    const metadata = this.settings?.metadata?.metadataMaps?.[lang]?.[element.element];
+    const rules = (metadata?.lint ?? []) as LinterMeta[];
+    return rules.some((rule) => String(rule.code) === String(diagnostic.code));
+  }
+
   private findQuickFix(
     diagnostic: Diagnostic,
     lang: string,
@@ -1272,14 +1286,27 @@ export class DefaultValidationService implements ValidationService {
                 // TODO (frantuma@yahoo.com)  functions as linter from client, defined elsewhere
                 // if (quickFix.function === 'addDescription') {
                 // TODO (frantuma@yahoo.com)  use apidom node to add a child  whenroundtrip serialization gets supported
-                const newText = isJsonDocument ? quickFix.snippetJson : quickFix.snippetYaml;
-
-                // get the range of 0 length for the same line + 1
-                const line = diag.range.start.line + 1;
-                // get the char with indent
-                // TODO (frantuma@yahoo.com)  better indent handling
-                const character = diag.range.start.character + 2;
-                const range = Range.create({ line, character }, { line, character });
+                let edit: TextEdit | undefined;
+                if (isJsonDocument) {
+                  // get the range of 0 length for the same line + 1
+                  const line = diag.range.start.line + 1;
+                  // get the char with indent
+                  // TODO (frantuma@yahoo.com)  better indent handling
+                  const character = diag.range.start.character + 2;
+                  edit = TextEdit.insert({ line, character }, quickFix.snippetJson || '');
+                } else {
+                  edit = createYamlAddChildEdit(
+                    textDocument,
+                    api,
+                    diag.range,
+                    quickFix,
+                    (element) => this.hasLintRule(lang, element, diag),
+                  );
+                }
+                // no action is offered where the edit would break the document
+                if (!edit) {
+                  continue;
+                }
                 // TODO (frantuma@yahoo.com)  caret is not moved to $1 like in completion, use a command or something
                 codeActions.push({
                   // @ts-ignore
@@ -1288,12 +1315,7 @@ export class DefaultValidationService implements ValidationService {
                   diagnostics: [diag],
                   edit: {
                     changes: {
-                      [documentUri]: [
-                        {
-                          range,
-                          newText: newText || '',
-                        },
-                      ],
+                      [documentUri]: [edit],
                     },
                   },
                 });

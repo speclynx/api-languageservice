@@ -1630,15 +1630,15 @@ describe('api-languageservice-validate', function () {
               {
                 range: {
                   start: {
-                    line: 1,
-                    character: 2,
+                    line: 0,
+                    character: 0,
                   },
                   end: {
-                    line: 1,
-                    character: 2,
+                    line: 0,
+                    character: 0,
                   },
                 },
-                newText: 'channels: \n  \n',
+                newText: 'channels: \n',
               },
             ],
           },
@@ -2406,15 +2406,15 @@ describe('api-languageservice-validate', function () {
               {
                 range: {
                   start: {
-                    line: 1,
-                    character: 2,
+                    line: 0,
+                    character: 0,
                   },
                   end: {
-                    line: 1,
-                    character: 2,
+                    line: 0,
+                    character: 0,
                   },
                 },
-                newText: 'channels: \n  \n',
+                newText: 'channels: \n',
               },
             ],
           },
@@ -3025,6 +3025,7 @@ describe('api-languageservice-validate', function () {
               action: 'addChild',
               snippetYaml: 'examples: \n  ',
               snippetJson: '"examples": ,\n    ',
+              target: 'parent',
             },
           ],
         },

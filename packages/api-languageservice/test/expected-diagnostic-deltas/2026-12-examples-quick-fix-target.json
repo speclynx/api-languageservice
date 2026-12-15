@@ -1,0 +1,1908 @@
+{
+  "reason": "The quick fix adding 'examples' beside a deprecated 'example' targets the parent of the marked field; the diagnostics are otherwise the same (defect fix)",
+  "fixtures": {
+    "deref/petstore31.json": {
+      "removed": [
+        {
+          "range": {
+            "start": {
+              "line": 222,
+              "character": 12
+            },
+            "end": {
+              "line": 222,
+              "character": 21
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    "
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 226,
+              "character": 12
+            },
+            "end": {
+              "line": 226,
+              "character": 21
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    "
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 240,
+              "character": 12
+            },
+            "end": {
+              "line": 240,
+              "character": 21
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    "
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 248,
+              "character": 12
+            },
+            "end": {
+              "line": 248,
+              "character": 21
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    "
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 279,
+              "character": 12
+            },
+            "end": {
+              "line": 279,
+              "character": 21
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    "
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 307,
+              "character": 12
+            },
+            "end": {
+              "line": 307,
+              "character": 21
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    "
+              }
+            ]
+          }
+        }
+      ],
+      "added": [
+        {
+          "range": {
+            "start": {
+              "line": 222,
+              "character": 12
+            },
+            "end": {
+              "line": 222,
+              "character": 21
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    ",
+                "target": "parent"
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 226,
+              "character": 12
+            },
+            "end": {
+              "line": 226,
+              "character": 21
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    ",
+                "target": "parent"
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 240,
+              "character": 12
+            },
+            "end": {
+              "line": 240,
+              "character": 21
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    ",
+                "target": "parent"
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 248,
+              "character": 12
+            },
+            "end": {
+              "line": 248,
+              "character": 21
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    ",
+                "target": "parent"
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 279,
+              "character": 12
+            },
+            "end": {
+              "line": 279,
+              "character": 21
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    ",
+                "target": "parent"
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 307,
+              "character": 12
+            },
+            "end": {
+              "line": 307,
+              "character": 21
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    ",
+                "target": "parent"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "oas31-petstore.yaml": {
+      "removed": [
+        {
+          "range": {
+            "start": {
+              "line": 606,
+              "character": 10
+            },
+            "end": {
+              "line": 606,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    "
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 610,
+              "character": 10
+            },
+            "end": {
+              "line": 610,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    "
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 614,
+              "character": 10
+            },
+            "end": {
+              "line": 614,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    "
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 621,
+              "character": 10
+            },
+            "end": {
+              "line": 621,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    "
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 636,
+              "character": 10
+            },
+            "end": {
+              "line": 636,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    "
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 639,
+              "character": 10
+            },
+            "end": {
+              "line": 639,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    "
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 654,
+              "character": 10
+            },
+            "end": {
+              "line": 654,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    "
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 657,
+              "character": 10
+            },
+            "end": {
+              "line": 657,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    "
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 660,
+              "character": 10
+            },
+            "end": {
+              "line": 660,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    "
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 663,
+              "character": 10
+            },
+            "end": {
+              "line": 663,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    "
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 672,
+              "character": 10
+            },
+            "end": {
+              "line": 672,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    "
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 675,
+              "character": 10
+            },
+            "end": {
+              "line": 675,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    "
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 684,
+              "character": 10
+            },
+            "end": {
+              "line": 684,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    "
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 687,
+              "character": 10
+            },
+            "end": {
+              "line": 687,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    "
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 690,
+              "character": 10
+            },
+            "end": {
+              "line": 690,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    "
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 693,
+              "character": 10
+            },
+            "end": {
+              "line": 693,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    "
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 696,
+              "character": 10
+            },
+            "end": {
+              "line": 696,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    "
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 699,
+              "character": 10
+            },
+            "end": {
+              "line": 699,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    "
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 702,
+              "character": 10
+            },
+            "end": {
+              "line": 702,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    "
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 707,
+              "character": 10
+            },
+            "end": {
+              "line": 707,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    "
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 729,
+              "character": 10
+            },
+            "end": {
+              "line": 729,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    "
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 732,
+              "character": 10
+            },
+            "end": {
+              "line": 732,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    "
+              }
+            ]
+          }
+        }
+      ],
+      "added": [
+        {
+          "range": {
+            "start": {
+              "line": 606,
+              "character": 10
+            },
+            "end": {
+              "line": 606,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    ",
+                "target": "parent"
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 610,
+              "character": 10
+            },
+            "end": {
+              "line": 610,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    ",
+                "target": "parent"
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 614,
+              "character": 10
+            },
+            "end": {
+              "line": 614,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    ",
+                "target": "parent"
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 621,
+              "character": 10
+            },
+            "end": {
+              "line": 621,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    ",
+                "target": "parent"
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 636,
+              "character": 10
+            },
+            "end": {
+              "line": 636,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    ",
+                "target": "parent"
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 639,
+              "character": 10
+            },
+            "end": {
+              "line": 639,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    ",
+                "target": "parent"
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 654,
+              "character": 10
+            },
+            "end": {
+              "line": 654,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    ",
+                "target": "parent"
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 657,
+              "character": 10
+            },
+            "end": {
+              "line": 657,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    ",
+                "target": "parent"
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 660,
+              "character": 10
+            },
+            "end": {
+              "line": 660,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    ",
+                "target": "parent"
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 663,
+              "character": 10
+            },
+            "end": {
+              "line": 663,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    ",
+                "target": "parent"
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 672,
+              "character": 10
+            },
+            "end": {
+              "line": 672,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    ",
+                "target": "parent"
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 675,
+              "character": 10
+            },
+            "end": {
+              "line": 675,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    ",
+                "target": "parent"
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 684,
+              "character": 10
+            },
+            "end": {
+              "line": 684,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    ",
+                "target": "parent"
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 687,
+              "character": 10
+            },
+            "end": {
+              "line": 687,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    ",
+                "target": "parent"
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 690,
+              "character": 10
+            },
+            "end": {
+              "line": 690,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    ",
+                "target": "parent"
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 693,
+              "character": 10
+            },
+            "end": {
+              "line": 693,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    ",
+                "target": "parent"
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 696,
+              "character": 10
+            },
+            "end": {
+              "line": 696,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    ",
+                "target": "parent"
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 699,
+              "character": 10
+            },
+            "end": {
+              "line": 699,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    ",
+                "target": "parent"
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 702,
+              "character": 10
+            },
+            "end": {
+              "line": 702,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    ",
+                "target": "parent"
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 707,
+              "character": 10
+            },
+            "end": {
+              "line": 707,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    ",
+                "target": "parent"
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 729,
+              "character": 10
+            },
+            "end": {
+              "line": 729,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    ",
+                "target": "parent"
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 732,
+              "character": 10
+            },
+            "end": {
+              "line": 732,
+              "character": 17
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    ",
+                "target": "parent"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "validation/oas/issue2141.yaml": {
+      "removed": [
+        {
+          "range": {
+            "start": {
+              "line": 19,
+              "character": 16
+            },
+            "end": {
+              "line": 19,
+              "character": 23
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    "
+              }
+            ]
+          }
+        }
+      ],
+      "added": [
+        {
+          "range": {
+            "start": {
+              "line": 19,
+              "character": 16
+            },
+            "end": {
+              "line": 19,
+              "character": 23
+            }
+          },
+          "message": "property \"example\" is deprecated, use \"examples\" instead",
+          "severity": 2,
+          "code": 10069,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "remove example",
+                "action": "removeChild",
+                "functionParams": ["example"],
+                "target": "parent"
+              },
+              {
+                "message": "add 'examples' field",
+                "action": "addChild",
+                "snippetYaml": "examples: \n  ",
+                "snippetJson": "\"examples\": ,\n    ",
+                "target": "parent"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
