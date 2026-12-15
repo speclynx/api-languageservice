@@ -1,0 +1,29 @@
+asyncapi: 2.6.0
+info:
+  title: Duplicate message ids
+  version: 1.0.0
+channels:
+  user/events:
+    publish:
+      operationId: publishUserEvent
+      message:
+        oneOf:
+          - messageId: userCreated
+            payload:
+              type: object
+          - messageId: userCreated
+            payload:
+              type: string
+  user/deleted:
+    subscribe:
+      operationId: onUserDeleted
+      message:
+        messageId: userDeleted
+        payload:
+          type: object
+components:
+  messages:
+    userDeleted:
+      messageId: userDeleted
+      payload:
+        type: object

@@ -1,6 +1,7 @@
 import allowedFields2_0__2_3Lint from './allowed-fields-2-0--2-3.ts';
 import allowedFields2_4__2_6Lint from './allowed-fields-2-4--2-6.ts';
 import messageIdType from './message-id--type.ts';
+import messageIdUniqueLint from './message-id--unique.ts';
 import headersTypeLint from './headers--type.ts';
 import correlationIdType from './correlation-id--type.ts';
 import schemaFormatTypeLint from './schema-format--type.ts';
@@ -21,6 +22,7 @@ const lints = [
   allowedFields2_0__2_3Lint,
   allowedFields2_4__2_6Lint,
   messageIdType,
+  messageIdUniqueLint,
   headersTypeLint,
   correlationIdType,
   schemaFormatTypeLint,

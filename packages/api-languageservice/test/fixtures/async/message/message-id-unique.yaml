@@ -1,0 +1,58 @@
+asyncapi: 2.6.0
+info:
+  title: Unique message ids
+  version: 1.0.0
+channels:
+  user/created:
+    publish:
+      operationId: publishUserCreated
+      message:
+        $ref: '#/components/messages/userCreated'
+    subscribe:
+      operationId: onUserCreated
+      message:
+        $ref: '#/components/messages/userCreated'
+  user/events:
+    subscribe:
+      operationId: onUserEvent
+      message:
+        oneOf:
+          - $ref: '#/components/messages/userCreated'
+          - messageId: UserCreated
+            payload:
+              type: object
+          - payload:
+              type: object
+          - payload:
+              type: string
+components:
+  messages:
+    userCreated:
+      messageId: userCreated
+      payload:
+        type: object
+        properties:
+          messageId:
+            type: string
+      examples:
+        - payload:
+            messageId: userCreated
+      x-origin:
+        messageId: userCreated
+    userRenamed:
+      messageId: userRenamed
+      payload:
+        type: object
+      traits:
+        - $ref: '#/components/messageTraits/renamed'
+    userArchived:
+      messageId: userArchived
+      payload:
+        type: object
+      traits:
+        - messageId: userArchived
+  messageTraits:
+    renamed:
+      messageId: userRenamed
+    renamedLegacy:
+      messageId: userRenamed
