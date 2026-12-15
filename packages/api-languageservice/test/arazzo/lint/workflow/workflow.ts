@@ -452,6 +452,40 @@ describe('test-arazzo-linting-workflow', function () {
     languageService.terminate();
   });
 
+  it('workflows called by steps and actions are not reported as duplicates', async function () {
+    const validationContext: ValidationContext = {
+      comments: DiagnosticSeverity.Error,
+      maxNumberOfProblems: 100,
+      relatedInformation: false,
+    };
+
+    const spec = fs
+      .readFileSync(
+        path.join(
+          fixturesDir,
+          'arazzo',
+          'workflow',
+          'ARAZZO_WORKFLOW_FIELD_WORKFLOW_ID_UNIQUE',
+          'arazzo-valid-called-workflows.yaml',
+        ),
+      )
+      .toString();
+    const doc: TextDocument = TextDocument.create(
+      'foo://bar/arazzo-valid-called-workflows.yaml',
+      'yaml',
+      0,
+      spec,
+    );
+
+    const languageService: LanguageService = getLanguageService(context);
+
+    const result = await languageService.doValidation(doc, validationContext);
+    const errors = result.filter((d) => d.severity === DiagnosticSeverity.Error);
+    assert.deepEqual(errors, []);
+
+    languageService.terminate();
+  });
+
   it('test ARAZZO_WORKFLOW_FIELD_DEPENDS_ON_UNIQUE', async function () {
     const validationContext: ValidationContext = {
       comments: DiagnosticSeverity.Error,
