@@ -7,6 +7,7 @@ import valueRequiredLint from './value--required.ts';
 import valueRuntimeExpressionLint from './value--runtime-expression.ts';
 import parameterUniqueLint from './unique.ts';
 import allowedFieldsLint from './allowed-fields.ts';
+import referenceNotAllowedLint from './reference--not-allowed.ts';
 
 const lints = [
   nameRequiredLint,
@@ -18,6 +19,7 @@ const lints = [
   valueRequiredLint,
   valueRuntimeExpressionLint,
   allowedFieldsLint,
+  referenceNotAllowedLint,
 ];
 
 export default lints;

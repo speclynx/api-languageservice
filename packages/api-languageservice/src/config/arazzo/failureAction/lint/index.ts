@@ -25,6 +25,7 @@ import parametersOnlyWorkflowIdLint from './parameters--only-workflow-id.ts';
 import parametersNoInLint from './parameters--no-in.ts';
 import allowedFields10Lint from './allowed-fields-1-0.ts';
 import allowedFields11Lint from './allowed-fields-1-1.ts';
+import referenceNotAllowedLint from './reference--not-allowed.ts';
 
 const lints = [
   nameRequiredLint,
@@ -54,6 +55,7 @@ const lints = [
   parametersNoInLint,
   allowedFields10Lint,
   allowedFields11Lint,
+  referenceNotAllowedLint,
 ];
 
 export default lints;

@@ -1,0 +1,173 @@
+{
+  "reason": "A 'reference' in an entry of components is reported, because only Reusable Objects in lists may have one (defect fix)",
+  "fixtures": {
+    "arazzo/reusable/reusable-usage/arazzo-invalid-components-1.0.1.yaml": {
+      "added": [
+        {
+          "range": {
+            "start": {
+              "line": 14,
+              "character": 6
+            },
+            "end": {
+              "line": 14,
+              "character": 15
+            }
+          },
+          "message": "'reference' is not allowed in 'components.parameters', each entry must be a full Parameter Object",
+          "severity": 1,
+          "code": 9060400,
+          "source": "apilint"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 16,
+              "character": 6
+            },
+            "end": {
+              "line": 16,
+              "character": 15
+            }
+          },
+          "message": "'reference' is not allowed in 'components.parameters', each entry must be a full Parameter Object",
+          "severity": 1,
+          "code": 9060400,
+          "source": "apilint"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 22,
+              "character": 6
+            },
+            "end": {
+              "line": 22,
+              "character": 15
+            }
+          },
+          "message": "'reference' is not allowed in 'components.parameters', each entry must be a full Parameter Object",
+          "severity": 1,
+          "code": 9060400,
+          "source": "apilint"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 29,
+              "character": 6
+            },
+            "end": {
+              "line": 29,
+              "character": 15
+            }
+          },
+          "message": "'reference' is not allowed in 'components.successActions', each entry must be a full Success Action Object",
+          "severity": 1,
+          "code": 9070800,
+          "source": "apilint"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 35,
+              "character": 6
+            },
+            "end": {
+              "line": 35,
+              "character": 15
+            }
+          },
+          "message": "'reference' is not allowed in 'components.failureActions', each entry must be a full Failure Action Object",
+          "severity": 1,
+          "code": 9081100,
+          "source": "apilint"
+        }
+      ]
+    },
+    "arazzo/reusable/reusable-usage/arazzo-invalid-components-1.1.0.yaml": {
+      "added": [
+        {
+          "range": {
+            "start": {
+              "line": 14,
+              "character": 6
+            },
+            "end": {
+              "line": 14,
+              "character": 15
+            }
+          },
+          "message": "'reference' is not allowed in 'components.parameters', each entry must be a full Parameter Object",
+          "severity": 1,
+          "code": 9060400,
+          "source": "apilint"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 16,
+              "character": 6
+            },
+            "end": {
+              "line": 16,
+              "character": 15
+            }
+          },
+          "message": "'reference' is not allowed in 'components.parameters', each entry must be a full Parameter Object",
+          "severity": 1,
+          "code": 9060400,
+          "source": "apilint"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 22,
+              "character": 6
+            },
+            "end": {
+              "line": 22,
+              "character": 15
+            }
+          },
+          "message": "'reference' is not allowed in 'components.parameters', each entry must be a full Parameter Object",
+          "severity": 1,
+          "code": 9060400,
+          "source": "apilint"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 29,
+              "character": 6
+            },
+            "end": {
+              "line": 29,
+              "character": 15
+            }
+          },
+          "message": "'reference' is not allowed in 'components.successActions', each entry must be a full Success Action Object",
+          "severity": 1,
+          "code": 9070800,
+          "source": "apilint"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 35,
+              "character": 6
+            },
+            "end": {
+              "line": 35,
+              "character": 15
+            }
+          },
+          "message": "'reference' is not allowed in 'components.failureActions', each entry must be a full Failure Action Object",
+          "severity": 1,
+          "code": 9081100,
+          "source": "apilint"
+        }
+      ]
+    }
+  }
+}

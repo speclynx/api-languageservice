@@ -142,6 +142,36 @@ describe('test-arazzo-linting-reusable', function () {
     });
   });
 
+  ['arazzo-invalid-components-1.0.1.yaml', 'arazzo-invalid-components-1.1.0.yaml'].forEach(
+    (fixture) => {
+      it(`a reference in an entry of components is an error (${fixture})`, async function () {
+        const doc: TextDocument = TextDocument.create(
+          `foo://bar/reusable-usage-${fixture}`,
+          'yaml',
+          0,
+          readFixture(fixture),
+        );
+
+        const languageService: LanguageService = getLanguageService(context);
+
+        const result = await languageService.doValidation(doc, validationContext);
+        const errors = result
+          .filter((d) => d.severity === DiagnosticSeverity.Error)
+          .map((d) => [d.range.start.line + 1, d.code]);
+        // one error per entry, on its 'reference' key
+        assert.sameDeepMembers(errors, [
+          [15, codes.ARAZZO_PARAMETER_FIELD_REFERENCE_NOT_ALLOWED],
+          [17, codes.ARAZZO_PARAMETER_FIELD_REFERENCE_NOT_ALLOWED],
+          [23, codes.ARAZZO_PARAMETER_FIELD_REFERENCE_NOT_ALLOWED],
+          [30, codes.ARAZZO_SUCCESS_ACTION_FIELD_REFERENCE_NOT_ALLOWED],
+          [36, codes.ARAZZO_FAILURE_ACTION_FIELD_REFERENCE_NOT_ALLOWED],
+        ]);
+
+        languageService.terminate();
+      });
+    },
+  );
+
   it('malformed Reusable Objects are still linted by the reusable rule set', async function () {
     const doc: TextDocument = TextDocument.create(
       'foo://bar/reusable-usage-invalid.yaml',
