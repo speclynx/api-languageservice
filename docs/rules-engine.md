@@ -116,7 +116,9 @@ When `targetSpecs` is omitted, the rule applies to all specs within its namespac
 
 `data.quickFix[].action` (string): The type of fix. `'updateValue'` replaces the value at the diagnostic range. `'addChild'` inserts a new child at the element. `'removeChild'` removes a child element.
 
-`data.quickFix[].snippetYaml` / `data.quickFix[].snippetJson` (string): Code snippets for the `addChild` action, format-specific.
+`data.quickFix[].snippetYaml` / `data.quickFix[].snippetJson` (string): Code snippets for the `addChild` action, format-specific. In YAML the child becomes the first field of the object and takes its indentation, so indent the lines of a multi-line `snippetYaml` relative to its first line. An object in flow style (`{...}`) takes the `snippetJson`, so provide both. No fix is offered for a YAML document where the child cannot be added safely, for example before a field with an anchor.
+
+`data.quickFix[].target` (string): Path, from the element the diagnostic marks, to the object the `addChild` or `removeChild` action changes, such as `'parent'` for the object holding the marked field. `addChild` uses it in YAML documents only. Without it, the child is added to the marked element.
 
 `data.quickFix[].functionParams` (any[]): Parameters for the fix, e.g., the new value for `updateValue`.
 

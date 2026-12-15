@@ -26,6 +26,7 @@ const exampleDeprecatedLint: LinterMeta = {
         action: 'addChild',
         snippetYaml: 'examples: \n  ',
         snippetJson: '"examples": ,\n    ',
+        target: 'parent',
       },
     ],
   },
