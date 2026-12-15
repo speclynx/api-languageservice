@@ -2,14 +2,12 @@ import { DiagnosticSeverity } from 'vscode-languageserver-types';
 
 import ApilintCodes from '../../../codes.ts';
 import { LinterMeta } from '../../../../apidom-language-types.ts';
-import { Arazzo10 } from '../../target-specs.ts';
+import { Arazzo } from '../../target-specs.ts';
 
-// Arazzo 1.0 only: `version` was always required there. From 1.1 onward the spec's own
-// description says "If the `version` is omitted, a default value is assumed based on the
-// expression `type`" - i.e. version is genuinely optional for every type, not just jsonpointer.
-// (The vendored 1.1 JSON schema still lists `version` as required despite that same description
-// text - an upstream inconsistency this rule deliberately does not carry forward.)
-const versionRequired10Lint: LinterMeta = {
+// The specification requires `version` in 1.0 and 1.1. The defaults 1.1 lists per type apply when
+// no Expression Type Object is given, as in `type: jsonpath`. The descriptions in the 1.1 JSON
+// Schema call `version` optional, but the schema requires it (OAI/Arazzo-Specification#558).
+const versionRequiredLint: LinterMeta = {
   code: ApilintCodes.ARAZZO_EXPRESSION_TYPE_FIELD_VERSION_REQUIRED,
   source: 'apilint',
   message: "should always have a 'version'",
@@ -27,7 +25,7 @@ const versionRequired10Lint: LinterMeta = {
       },
     ],
   },
-  targetSpecs: [...Arazzo10],
+  targetSpecs: [...Arazzo],
 };
 
-export default versionRequired10Lint;
+export default versionRequiredLint;
