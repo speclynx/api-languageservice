@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { assert } from 'chai';
-import { Diagnostic } from 'vscode-languageserver-types';
+import { Diagnostic, DiagnosticSeverity } from 'vscode-languageserver-types';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 
 import getLanguageService from '../../../src/apidom-language-service.ts';
@@ -20,11 +20,18 @@ const referenceCodes = [
   codes.ARAZZO_RUNTIME_EXPRESSION_SOURCE_DESCRIPTION_RESOLVED,
   codes.ARAZZO_RUNTIME_EXPRESSION_MESSAGE_NOT_OPENAPI,
   codes.ARAZZO_REUSABLE_FIELD_REFERENCE_RESOLVED,
+  codes.ARAZZO_STEP_FIELD_REQUEST_BODY_NOT_WITH_WORKFLOW_ID,
+  codes.ARAZZO_STEP_FIELD_ACTION_ONLY_ASYNCAPI,
+  codes.ARAZZO_STEP_FIELD_ACTION_REQUIRED_FOR_ASYNCAPI,
+  codes.ARAZZO_STEP_FIELD_OPERATION_PATH_SOURCE_DESCRIPTION,
+  codes.ARAZZO_STEP_FIELD_CHANNEL_PATH_SOURCE_DESCRIPTION,
+  codes.ARAZZO_STEP_FIELD_OPERATION_ID_QUALIFIED,
 ] as number[];
 
 type Source = [name: string, type: string | undefined, url?: string];
 
 const petStore: Source = ['petStore', 'openapi', './openapi.yaml'];
+const events: Source = ['events', 'asyncapi', './asyncapi-3.yaml'];
 
 /** An Arazzo document with the given sources and the YAML of the steps after a first one. */
 const document = (
@@ -264,6 +271,63 @@ onFailure:
       [codes.ARAZZO_REUSABLE_FIELD_REFERENCE_RESOLVED, '$components.parameters.page'],
     ],
   },
+  // what a step targets
+  {
+    name: 'a requestBody in a step that targets a workflow',
+    step: 'workflowId: other\nrequestBody:\n  payload: a',
+    version: '1.0.1',
+    expected: [[codes.ARAZZO_STEP_FIELD_REQUEST_BODY_NOT_WITH_WORKFLOW_ID, 'requestBody']],
+  },
+  {
+    name: 'an action in a step that targets an OpenAPI operation',
+    step: 'operationId: $sourceDescriptions.petStore.listPets\naction: send',
+    expected: [[codes.ARAZZO_STEP_FIELD_ACTION_ONLY_ASYNCAPI, 'action']],
+  },
+  {
+    name: 'no action in a step that targets an AsyncAPI operation',
+    step: 'operationId: placeOrder',
+    sources: [events],
+    expected: [[codes.ARAZZO_STEP_FIELD_ACTION_REQUIRED_FOR_ASYNCAPI, 'operationId']],
+  },
+  {
+    name: 'no action in a step that targets an AsyncAPI channel',
+    step: `channelPath: '{$sourceDescriptions.events.url}#/channels/orders'`,
+    sources: [petStore, events],
+    expected: [[codes.ARAZZO_STEP_FIELD_ACTION_REQUIRED_FOR_ASYNCAPI, 'channelPath']],
+  },
+  {
+    name: 'no action in a step that targets an OpenAPI operation, beside an AsyncAPI source',
+    step: 'operationId: $sourceDescriptions.petStore.listPets',
+    sources: [petStore, events],
+  },
+  {
+    name: 'an operationPath and a channelPath without a source description',
+    step: 'operationPath: /pets\nchannelPath: orders\naction: send',
+    expected: [
+      [codes.ARAZZO_STEP_FIELD_OPERATION_PATH_SOURCE_DESCRIPTION, '/pets'],
+      [codes.ARAZZO_STEP_FIELD_CHANNEL_PATH_SOURCE_DESCRIPTION, 'orders'],
+    ],
+  },
+  {
+    name: 'an operationPath with an expression that is not embedded, as in the specification',
+    step: 'operationPath: $sourceDescriptions.petStore#/paths/~1pets/get',
+  },
+  {
+    name: 'an unqualified operationId with several sources that have operations',
+    step: 'operationId: listPets',
+    sources: [petStore, events],
+    expected: [[codes.ARAZZO_STEP_FIELD_OPERATION_ID_QUALIFIED, 'listPets']],
+  },
+  {
+    name: 'an operationId qualified by an embedded expression',
+    step: `operationId: '{$sourceDescriptions.petStore.listPets}'`,
+    sources: [petStore, events],
+  },
+  {
+    name: 'an unqualified operationId with one such source beside an Arazzo one',
+    step: 'operationId: listPets',
+    sources: [petStore, ['flows', 'arazzo']],
+  },
 ];
 
 describe('arazzo-lint-references', function () {
@@ -305,5 +369,16 @@ describe('arazzo-lint-references', function () {
 
   context('given the document alone', function () {
     cases.forEach((testCase) => check(testCase, false));
+
+    it('reports a missing action as an error', async function () {
+      const text = document('operationId: placeOrder', { sources: [events] });
+      const doc = TextDocument.create(documentUri, 'yaml', 0, text);
+      const diagnostics = await languageService(false).doValidation(doc);
+      const diagnostic = diagnostics.find(
+        ({ code }) => code === codes.ARAZZO_STEP_FIELD_ACTION_REQUIRED_FOR_ASYNCAPI,
+      );
+
+      assert.strictEqual(diagnostic?.severity, DiagnosticSeverity.Error);
+    });
   });
 });

@@ -282,6 +282,12 @@ The functions below resolve references, and live in `services/validation/arazzo-
 
 `apilintArazzoComponentReferenceResolved(element)` validates that a Reusable Object's `reference` resolves to an entry of `components`, of the kind that the list it is in takes.
 
+`apilintArazzoSourceDescriptionPath(element)` validates that an `operationPath` or a `channelPath` identifies its source description with a `$sourceDescriptions` Runtime Expression, embedded or not.
+
+`apilintArazzoOperationIdQualified(element)` validates that an `operationId` names its source description when more than one declares a `type` other than `arazzo`.
+
+`apilintArazzoStepSourceType(element, types[])` is meant for `conditions`: it tells whether a step object targets a source description of one of the given types.
+
 ### Completion helpers
 
 Some functions in `linter-functions.ts` are completion helpers rather than validators:

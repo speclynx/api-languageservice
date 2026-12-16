@@ -156,6 +156,16 @@ const sourceDescriptionOf = (element: Element, reference: string): Element | und
 
 const isArazzoSource = (source: Element): boolean => stringField(source, 'type') === 'arazzo';
 
+/** Whether an unqualified `operationId` is ambiguous. Sources without a `type` are not counted. */
+const hasMultipleOperationSources = (element: Element): boolean =>
+  sourceDescriptionsOf(element).filter(
+    (source) => stringField(source, 'type') !== undefined && !isArazzoSource(source),
+  ).length > 1;
+
+/** An `operationId` without the braces of an embedded expression. */
+const unwrapExpression = (operationId: string): string =>
+  operationId.replace(/^\{(\$sourceDescriptions\.[^{}]*)\}$/, '$1');
+
 /** The source description a step's operation or channel belongs to, when the step tells. */
 const stepSourceDescription = (step: Element): Element | undefined => {
   const operationId = stringField(step, 'operationId');
@@ -237,6 +247,39 @@ export const arazzoLinterFunctions: FunctionItem[] = [
       if (componentType !== undefined && componentType !== tree.componentType) return false;
       const components = field(closest(element, 'arazzoSpecification1'), 'components');
       return field(field(components, tree.componentType), tree.componentName) !== undefined;
+    },
+  },
+  {
+    functionName: 'apilintArazzoSourceDescriptionPath',
+    function: (element: Element): boolean => {
+      // Validate that an operationPath or a channelPath identifies its source description with a
+      // Runtime Expression, embedded (`{$sourceDescriptions.<name>.url}#/...`) or not
+      if (!element || !isString(element)) return true;
+      const value = toValue(element) as string;
+      return (
+        value.length === 0 ||
+        /^(\{\$sourceDescriptions\.[^{}]+\}|\$sourceDescriptions\.)/.test(value)
+      );
+    },
+  },
+  {
+    functionName: 'apilintArazzoOperationIdQualified',
+    function: (element: Element): boolean => {
+      // Validate that an operationId names its source description when there are several to pick from
+      if (!element || !isString(element)) return true;
+      const value = toValue(element) as string;
+      if (value.length === 0 || unwrapExpression(value).startsWith(SOURCE_DESCRIPTIONS))
+        return true;
+      return !hasMultipleOperationSources(element);
+    },
+  },
+  {
+    functionName: 'apilintArazzoStepSourceType',
+    function: (element: Element, types: string[]): boolean => {
+      // Whether the step targets a source description of one of the given declared types
+      const source = element && stepSourceDescription(element);
+      const type = source && stringField(source, 'type');
+      return type !== undefined && types.includes(type);
     },
   },
 ];
