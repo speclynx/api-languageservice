@@ -201,6 +201,56 @@ describe('api-languageservice-quick-fix-add-child', function () {
     });
   });
 
+  describe('given a JSON document', function () {
+    const applyJsonFix = async (text: string, code: number): Promise<string> => {
+      const doc = TextDocument.create('foo://bar/doc.json', 'json', 0, text);
+      const diagnostic = (await languageService.doValidation(doc)).find((d) => d.code === code);
+      assert.isDefined(diagnostic, `expected diagnostic ${code}`);
+      const actions = await languageService.doCodeActions(doc, [diagnostic!]);
+      assert.isTrue(actions.length > 0);
+      return TextDocument.applyEdits(doc, actions[0].edit!.changes![doc.uri]);
+    };
+
+    const version = codes.OPENAPI2_INFO_FIELD_VERSION_REQUIRED;
+    const openapi = (info: string): string =>
+      `{\n  "openapi": "3.0.3",\n  "info": ${info},\n  "paths": {}\n}`;
+    const jsonCases: [string, number, string, string][] = [
+      [
+        'an object on one line',
+        version,
+        openapi('{ "title": "t" }'),
+        openapi('{ "version": "", "title": "t" }'),
+      ],
+      ['an empty object', version, openapi('{}'), openapi('{"version": ""}')],
+      [
+        'a minified document',
+        version,
+        '{"openapi":"3.0.3","info":{"title":"t"},"paths":{}}',
+        '{"openapi":"3.0.3","info":{"version": "", "title":"t"},"paths":{}}',
+      ],
+      [
+        'an object with one field per line',
+        version,
+        '{\n  "openapi": "3.0.3",\n  "info": {\n    "title": "t"\n  },\n  "paths": {}\n}',
+        '{\n  "openapi": "3.0.3",\n  "info": {"version": "",\n    "title": "t"\n  },\n  "paths": {}\n}',
+      ],
+      [
+        'the root object',
+        codes.OPENAPI3_0_OPEN_API_FIELD_INFO_REQUIRED,
+        '{"openapi":"3.0.3"}',
+        '{"info": { }, "openapi":"3.0.3"}',
+      ],
+    ];
+
+    jsonCases.forEach(([title, code, before, after]) => {
+      it(`adds a child to ${title}`, async function () {
+        const fixed = await applyJsonFix(before, code);
+        assert.strictEqual(fixed, after);
+        assert.doesNotThrow(() => JSON.parse(fixed));
+      });
+    });
+  });
+
   // a first field or an empty value with a prefix cannot be safely added to
   const unsafe: [string, string][] = [
     ['an anchor before the first field', '  parameters:\n    a:\n      &k value: 1\n'],
