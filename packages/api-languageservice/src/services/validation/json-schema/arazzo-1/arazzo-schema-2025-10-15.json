@@ -404,28 +404,27 @@
         "condition": {
           "description": "The condition to apply",
           "type": "string"
+        },
+        "type": {
+          "$comment": "Differs from the published 2025-10-15 schema, which applies criterion-expression-type-object to the Criterion Object instead of to its type",
+          "description": "The type of condition to be applied",
+          "if": {
+            "type": "object"
+          },
+          "then": {
+            "$ref": "#/$defs/criterion-expression-type-object"
+          },
+          "else": {
+            "enum": [
+              "simple",
+              "regex",
+              "jsonpath",
+              "xpath"
+            ],
+            "default": "simple"
+          }
         }
       },
-      "anyOf": [
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "description": "The type of condition to be applied",
-              "enum": [
-                "simple",
-                "regex",
-                "jsonpath",
-                "xpath"
-              ],
-              "default": "simple"
-            }
-          }
-        },
-        {
-          "$ref": "#/$defs/criterion-expression-type-object"
-        }
-      ],
       "required": [
         "condition"
       ],

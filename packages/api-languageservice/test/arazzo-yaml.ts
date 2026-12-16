@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { assert } from 'chai';
 import { TextDocument } from 'vscode-languageserver-textdocument';
-import { DiagnosticSeverity } from 'vscode-languageserver-types';
+import { Diagnostic, DiagnosticSeverity } from 'vscode-languageserver-types';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { includesClasses } from '@speclynx/apidom-datamodel';
 
@@ -325,5 +325,49 @@ workflows:
     assert.deepEqual(errors, []);
 
     languageService.terminate();
+  });
+
+  it('test JSON Schema validation checks the type of a criterion (YAML)', async function () {
+    const errorsFor = async (type: string): Promise<Diagnostic[]> => {
+      const arazzoYaml = `arazzo: 1.0.1
+info:
+  title: Sample Arazzo Workflow
+  version: 1.0.0
+sourceDescriptions:
+  - name: petStore
+    type: openapi
+    url: ./petstore-openapi.yaml
+workflows:
+  - workflowId: get-pet-workflow
+    steps:
+      - stepId: get-pet
+        operationId: getPet
+        successCriteria:
+          - context: $response.body
+            condition: $.name
+            type: ${type}
+`;
+      const languageService: LanguageService = getLanguageService({
+        metadata: metadata(),
+        validatorProviders: [new Arazzo1JsonSchemaValidationProvider()],
+        validationContext: { jsonSchemaValidation: true, referenceValidation: false },
+        performanceLogs: logPerformance,
+        logLevel,
+      });
+      const result = await languageService.doValidation(
+        TextDocument.create('foo://bar/arazzo-criterion.yaml', 'yaml', 0, arazzoYaml),
+      );
+      languageService.terminate();
+      return result.filter((d) => d.source === 'Arazzo 1.0 Schema');
+    };
+
+    assert.deepEqual(await errorsFor('jsonpath'), []);
+    assert.deepEqual(
+      await errorsFor('{ type: jsonpath, version: draft-goessner-dispatch-jsonpath-00 }'),
+      [],
+    );
+    assert.isNotEmpty(await errorsFor('{ type: jsonpath, version: unknown }'));
+    assert.isNotEmpty(await errorsFor('{ type: jsonpath }'));
+    assert.isNotEmpty(await errorsFor('unknown'));
   });
 });
