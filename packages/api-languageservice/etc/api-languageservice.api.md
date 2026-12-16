@@ -112,6 +112,7 @@ export enum ApilintCodes {
     // (undocumented)
     ARAZZO_CRITERION = 9100000,
     // (undocumented)
+    ARAZZO_CRITERION_FIELD_CONDITION_JSONPATH_VALID = 9100103,
     // (undocumented)
     ARAZZO_CRITERION_FIELD_CONDITION_REGEX_VALID = 9100102,
     // (undocumented)

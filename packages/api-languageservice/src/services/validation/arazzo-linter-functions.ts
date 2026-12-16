@@ -1,6 +1,7 @@
 import { escapeRegExp } from 'ramda-adjunct';
 import { Element, MemberElement } from '@speclynx/apidom-datamodel';
 import { toValue } from '@speclynx/apidom-core';
+import { test as testJSONPath } from '@swaggerexpert/jsonpath';
 import {
   parse as parseRuntimeExpression,
   test as testRuntimeExpression,
@@ -189,6 +190,29 @@ const COMPONENT_TYPES: Record<string, string> = {
   onFailure: 'failureActions',
 };
 
+// The time the JSONPath parser takes multiplies with each function nested in another (about 3 times
+// when unclosed): 6 take milliseconds, 11 a second, and 20 would take hours.
+const MAX_NESTED_JSONPATH_FUNCTIONS = 6;
+
+/** How deep functions are nested in a JSONPath expression. */
+const nestedJSONPathFunctions = (expression: string): number => {
+  const withoutLiterals = expression.replace(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"/gs, '');
+  const parentheses: boolean[] = [];
+  let depth = 0;
+  let deepest = 0;
+  for (const [token] of withoutLiterals.matchAll(/[a-z][a-z0-9_]*\(|[()]/g)) {
+    if (token === ')') {
+      if (parentheses.pop()) depth -= 1;
+    } else {
+      const isFunction = token !== '(';
+      parentheses.push(isFunction);
+      if (isFunction) depth += 1;
+      deepest = Math.max(deepest, depth);
+    }
+  }
+  return deepest;
+};
+
 export const arazzoLinterFunctions: FunctionItem[] = [
   {
     functionName: 'apilintArazzoStepReferencesResolved',
@@ -280,6 +304,21 @@ export const arazzoLinterFunctions: FunctionItem[] = [
       const source = element && stepSourceDescription(element);
       const type = source && stringField(source, 'type');
       return type !== undefined && types.includes(type);
+    },
+  },
+  {
+    functionName: 'apilintArazzoConditionJSONPathValid',
+    function: (element: Element): boolean => {
+      // Validate that a criterion's condition is an RFC 9535 JSONPath expression, when its type says
+      // so. An Expression Type Object may ask for the earlier draft, which has no formal grammar.
+      const criterion = element?.parent?.parent;
+      if (!criterion || !isString(element)) return true;
+      const { type, version } = criterionType(criterion);
+      if (type !== 'jsonpath' || (version !== undefined && version !== 'rfc9535')) return true;
+      const value = toValue(element) as string;
+      // a Runtime Expression embedded in the condition is replaced before it is evaluated
+      if (value.includes('{$')) return true;
+      return nestedJSONPathFunctions(value) > MAX_NESTED_JSONPATH_FUNCTIONS || testJSONPath(value);
     },
   },
 ];
