@@ -48,6 +48,8 @@ import actionRequiredForChannelPathLint from './action--required-for-channel-pat
 import operationPathSourceDescriptionLint from './operation-path--source-description.ts';
 import channelPathSourceDescriptionLint from './channel-path--source-description.ts';
 import operationIdQualifiedLint from './operation-id--qualified.ts';
+import operationIdResolvedLint from './operation-id--resolved.ts';
+import actionMatchesOperationLint from './action--matches-operation.ts';
 
 const lints = [
   stepIdRequiredLint,
@@ -100,6 +102,8 @@ const lints = [
   operationPathSourceDescriptionLint,
   channelPathSourceDescriptionLint,
   operationIdQualifiedLint,
+  operationIdResolvedLint,
+  actionMatchesOperationLint,
 ];
 
 export default lints;

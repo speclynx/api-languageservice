@@ -1,18 +1,33 @@
 import { escapeRegExp } from 'ramda-adjunct';
-import { Element, MemberElement } from '@speclynx/apidom-datamodel';
+import {
+  Element,
+  MemberElement,
+  ObjectElement,
+  ParseResultElement,
+  includesClasses,
+} from '@speclynx/apidom-datamodel';
+import { forEach } from '@speclynx/apidom-traverse';
 import { toValue } from '@speclynx/apidom-core';
+import { evaluate, URIFragmentIdentifier } from '@speclynx/apidom-json-pointer';
 import { test as testJSONPath } from '@swaggerexpert/jsonpath';
 import {
   parse as parseRuntimeExpression,
   test as testRuntimeExpression,
 } from '@swaggerexpert/arazzo-runtime-expression';
 
-import { isArray, isMember, isObject, isString } from '../../utils/utils.ts';
+import {
+  getReferencedElementValue,
+  isArray,
+  isMember,
+  isObject,
+  isString,
+} from '../../utils/utils.ts';
 import { FunctionItem } from '../../apidom-language-types.ts';
 
 /**
- * Linter functions that resolve the references of an Arazzo document: within the document.
- * They never guess: what cannot be told from the document passes.
+ * Linter functions that resolve the references of an Arazzo document: within the document, and
+ * into its source descriptions when these were parsed along with it. They never guess: what cannot
+ * be told from the document and the sources at hand passes.
  */
 
 const SOURCE_DESCRIPTIONS = '$sourceDescriptions.';
@@ -181,6 +196,91 @@ const stepSourceDescription = (step: Element): Element | undefined => {
   return sources.length === 1 ? sources[0] : undefined;
 };
 
+interface SourceOperations {
+  /** The `action` of each operation by its id, undefined where the source declares none. */
+  actions: Map<string, string | undefined>;
+  /** Whether the source may hold operations that were not read, behind references. */
+  incomplete: boolean;
+}
+
+const sourceOperationsCache = new WeakMap<Element, SourceOperations>();
+
+const OPERATION_DOCUMENTS = ['swagger', 'openApi3_0', 'openApi3_1', 'asyncApi2'];
+
+/** The elements that are, or hold, operations. */
+const OPERATION_HOLDERS = ['pathItem', 'channelItem', 'callback', 'operation', 'operationTrait'];
+
+/** Whether a reference leads to an element of the document that is read as what it is. */
+const isReadReference = (document: Element, $ref: string): boolean => {
+  if (!$ref.startsWith('#')) return false;
+  try {
+    const target = evaluate<Element>(document, URIFragmentIdentifier.fromURIReference($ref));
+    return (
+      OPERATION_HOLDERS.includes(target.element) ||
+      OPERATION_HOLDERS.includes(getReferencedElementValue(target))
+    );
+  } catch {
+    return false;
+  }
+};
+
+const readOperations = (document: Element): SourceOperations | undefined => {
+  const actions: SourceOperations['actions'] = new Map();
+
+  // AsyncAPI 3 has no ApiDOM namespace: it is parsed as a generic object
+  if (document.element === 'object') {
+    if (!stringField(document, 'asyncapi')?.startsWith('3.')) return undefined;
+    const operations = field(document, 'operations');
+    if (operations && isObject(operations)) {
+      (operations as ObjectElement).forEach((operation, key) => {
+        actions.set(toValue(key as Element) as string, stringField(operation, 'action'));
+      });
+    }
+    return { actions, incomplete: operations !== undefined && !isObject(operations) };
+  }
+  if (!OPERATION_DOCUMENTS.includes(document.element)) return undefined;
+
+  let incomplete = false;
+  forEach(document, ({ node }) => {
+    const isHolder =
+      OPERATION_HOLDERS.includes(node.element) ||
+      OPERATION_HOLDERS.includes(getReferencedElementValue(node));
+    if (!isHolder) return;
+    const operationId = stringField(node, 'operationId');
+    if (operationId !== undefined) actions.set(operationId, undefined);
+    const $ref = stringField(node, '$ref');
+    if ($ref !== undefined && !isReadReference(document, $ref)) incomplete = true;
+  });
+  return { actions, incomplete };
+};
+
+/** The operations of a source description; undefined when it was not parsed, or not cleanly. */
+const sourceOperations = (source: Element): SourceOperations | undefined => {
+  const parseResult = source.meta.get('parseResult') as ParseResultElement | undefined;
+  if (!parseResult || parseResult.element !== 'parseResult') return undefined;
+  const cached = sourceOperationsCache.get(parseResult);
+  if (cached) return cached;
+
+  const children = [...parseResult] as Element[];
+  if (
+    children.some((child) => child.element === 'annotation' && includesClasses(child, ['error']))
+  ) {
+    return undefined;
+  }
+  const document = children.find((child) => includesClasses(child, ['result']));
+  const operations = document && readOperations(document);
+  if (operations) sourceOperationsCache.set(parseResult, operations);
+  return operations;
+};
+
+/** An operation id without the source description that qualifies it. */
+const unqualifiedOperationId = (operationId: string, source: Element): string =>
+  unwrapExpression(operationId).startsWith(SOURCE_DESCRIPTIONS)
+    ? unwrapExpression(operationId).slice(
+        `${SOURCE_DESCRIPTIONS}${stringField(source, 'name')}.`.length,
+      )
+    : operationId;
+
 /** The component type that the Reusable Objects of a list have to reference. */
 const COMPONENT_TYPES: Record<string, string> = {
   parameters: 'parameters',
@@ -319,6 +419,37 @@ export const arazzoLinterFunctions: FunctionItem[] = [
       // a Runtime Expression embedded in the condition is replaced before it is evaluated
       if (value.includes('{$')) return true;
       return nestedJSONPathFunctions(value) > MAX_NESTED_JSONPATH_FUNCTIONS || testJSONPath(value);
+    },
+  },
+  {
+    functionName: 'apilintArazzoOperationIdResolved',
+    function: (element: Element): boolean => {
+      // Validate that an operationId names an operation of its source description, when that was
+      // parsed along with the document (`parseContext.arazzo.sourceDescriptionsResolution`)
+      if (!element || !isString(element)) return true;
+      const value = toValue(element) as string;
+      const step = closest(element, 'step');
+      const source = step && stepSourceDescription(step);
+      if (value.length === 0 || !source || isArazzoSource(source)) return true;
+      const operations = sourceOperations(source);
+      if (!operations || operations.incomplete) return true;
+      return operations.actions.has(unqualifiedOperationId(value, source));
+    },
+  },
+  {
+    functionName: 'apilintArazzoActionMatchesOperation',
+    function: (element: Element): boolean => {
+      // Validate that a step's `action` is the one of the AsyncAPI operation it names. AsyncAPI 2
+      // has publish and subscribe operations instead, so only AsyncAPI 3 can be compared.
+      if (!element || !isString(element)) return true;
+      const step = closest(element, 'step');
+      const source = step && stepSourceDescription(step);
+      const operationId = stringField(step, 'operationId');
+      if (!source || operationId === undefined) return true;
+      const action = sourceOperations(source)?.actions.get(
+        unqualifiedOperationId(operationId, source),
+      );
+      return action === undefined || action === toValue(element);
     },
   },
 ];

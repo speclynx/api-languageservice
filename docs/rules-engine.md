@@ -290,6 +290,8 @@ The functions below resolve references, and live in `services/validation/arazzo-
 
 `apilintArazzoStepSourceType(element, types[])` is meant for `conditions`: it tells whether a step object targets a source description of one of the given types.
 
+`apilintArazzoOperationIdResolved(element)` validates that an `operationId` names an operation of its source description, and `apilintArazzoActionMatchesOperation(element)` that a step's `action` is the one of its AsyncAPI 3 operation. Both need the source descriptions parsed along with the document (`parseContext.arazzo.sourceDescriptionsResolution` with a `fileAllowList`), and pass when the source was not parsed, was parsed with errors, or holds operations behind a reference to another document or to a place, such as an extension, where they are not recognized as operations.
+
 ### Completion helpers
 
 Some functions in `linter-functions.ts` are completion helpers rather than validators:

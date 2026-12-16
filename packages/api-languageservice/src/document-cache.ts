@@ -79,7 +79,10 @@ export function getDocumentCache<T>(
         }`,
       );
       perfStart('parse');
-      const parsedDocument = await parse(text || document);
+      // the text is a repaired version of the document, at the same location
+      const parsedDocument = await parse(
+        text ? TextDocument.create(processedUri, languageId, version, text) : document,
+      );
       perfEnd('parse');
       documents[processedUri] = {
         parsedDocument,

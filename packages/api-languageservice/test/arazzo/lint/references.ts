@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { assert } from 'chai';
@@ -23,9 +25,11 @@ const referenceCodes = [
   codes.ARAZZO_STEP_FIELD_REQUEST_BODY_NOT_WITH_WORKFLOW_ID,
   codes.ARAZZO_STEP_FIELD_ACTION_ONLY_ASYNCAPI,
   codes.ARAZZO_STEP_FIELD_ACTION_REQUIRED_FOR_ASYNCAPI,
+  codes.ARAZZO_STEP_FIELD_ACTION_MATCHES_OPERATION,
   codes.ARAZZO_STEP_FIELD_OPERATION_PATH_SOURCE_DESCRIPTION,
   codes.ARAZZO_STEP_FIELD_CHANNEL_PATH_SOURCE_DESCRIPTION,
   codes.ARAZZO_STEP_FIELD_OPERATION_ID_QUALIFIED,
+  codes.ARAZZO_STEP_FIELD_OPERATION_ID_RESOLVED,
   codes.ARAZZO_CRITERION_FIELD_CONDITION_JSONPATH_VALID,
 ] as number[];
 
@@ -368,6 +372,92 @@ successCriteria:
   },
 ];
 
+const sourceCases: Case[] = [
+  { name: 'an operation of an OpenAPI source', step: 'operationId: listPets' },
+  {
+    name: 'an operation an OpenAPI source does not have',
+    step: 'operationId: listPet',
+    version: '1.0.1',
+    expected: [[codes.ARAZZO_STEP_FIELD_OPERATION_ID_RESOLVED, 'listPet']],
+  },
+  {
+    name: 'a qualified operation an OpenAPI source does not have',
+    step: 'operationId: $sourceDescriptions.petStore.listPet',
+    sources: [petStore, events],
+    expected: [
+      [codes.ARAZZO_STEP_FIELD_OPERATION_ID_RESOLVED, '$sourceDescriptions.petStore.listPet'],
+    ],
+  },
+  {
+    name: 'an operationId given as an embedded expression',
+    step: `operationId: '{$sourceDescriptions.petStore.listPets}'`,
+  },
+  {
+    name: 'an embedded operationId an OpenAPI source does not have',
+    step: `operationId: '{$sourceDescriptions.petStore.listPet}'`,
+    expected: [
+      [codes.ARAZZO_STEP_FIELD_OPERATION_ID_RESOLVED, `'{$sourceDescriptions.petStore.listPet}'`],
+    ],
+  },
+  {
+    name: 'an operation a source whose references are all read does not have',
+    step: 'operationId: listPet',
+    sources: [['petStore', 'openapi', './openapi-references.yaml']],
+    expected: [[codes.ARAZZO_STEP_FIELD_OPERATION_ID_RESOLVED, 'listPet']],
+  },
+  ...['external-path-item', 'external-webhook', 'external-callback', 'extension-path-item'].map(
+    (reference): Case => ({
+      name: `a source with operations behind a reference that is not read (${reference})`,
+      step: 'operationId: listPets',
+      sources: [['petStore', 'openapi', `./openapi-${reference}.yaml`]],
+    }),
+  ),
+  ...['placeOrder', 'cancelOrder'].map((operationId): Case => ({
+    name: `an operation that takes its id from an AsyncAPI 2 trait (${operationId})`,
+    step: `operationId: ${operationId}\naction: send`,
+    sources: [['events', 'asyncapi', './asyncapi-2-traits.yaml']],
+  })),
+  {
+    name: 'an operation an AsyncAPI 2 source with traits does not have',
+    step: 'operationId: dropOrder\naction: send',
+    sources: [['events', 'asyncapi', './asyncapi-2-traits.yaml']],
+    expected: [[codes.ARAZZO_STEP_FIELD_OPERATION_ID_RESOLVED, 'dropOrder']],
+  },
+  {
+    name: 'a source that cannot be read',
+    step: 'operationId: listPets',
+    sources: [['petStore', 'openapi']],
+  },
+  {
+    name: 'an operation of an AsyncAPI 3 source',
+    step: 'operationId: placeOrder\naction: send',
+    sources: [events],
+  },
+  {
+    name: 'the opposite action of the AsyncAPI 3 operation',
+    step: 'operationId: placeOrder\naction: receive',
+    sources: [events],
+    expected: [[codes.ARAZZO_STEP_FIELD_ACTION_MATCHES_OPERATION, 'receive']],
+  },
+  {
+    name: 'an operation an AsyncAPI 3 source does not have',
+    step: 'operationId: dropOrder\naction: send',
+    sources: [events],
+    expected: [[codes.ARAZZO_STEP_FIELD_OPERATION_ID_RESOLVED, 'dropOrder']],
+  },
+  {
+    name: 'either action on an AsyncAPI 2 operation',
+    step: 'operationId: placeOrder\naction: receive',
+    sources: [['events', 'asyncapi', './asyncapi-2.yaml']],
+  },
+  {
+    name: 'an operation an AsyncAPI 2 source does not have',
+    step: 'operationId: dropOrder\naction: send',
+    sources: [['events', 'asyncapi', './asyncapi-2.yaml']],
+    expected: [[codes.ARAZZO_STEP_FIELD_OPERATION_ID_RESOLVED, 'dropOrder']],
+  },
+];
+
 describe('arazzo-lint-references', function () {
   const languageServices: LanguageService[] = [];
   const languageService = (sourceDescriptionsResolution: boolean): LanguageService => {
@@ -417,6 +507,60 @@ describe('arazzo-lint-references', function () {
       );
 
       assert.strictEqual(diagnostic?.severity, DiagnosticSeverity.Error);
+    });
+
+    it('does not look for operations', async function () {
+      const doc = TextDocument.create(documentUri, 'yaml', 0, document('operationId: nope'));
+      const diagnostics = await languageService(false).doValidation(doc);
+
+      assert.isFalse(
+        diagnostics.some(({ code }) => code === codes.ARAZZO_STEP_FIELD_OPERATION_ID_RESOLVED),
+      );
+    });
+  });
+
+  context('given parsed source descriptions', function () {
+    sourceCases.forEach((testCase) => check(testCase, true));
+
+    it('reads the sources from the location of a document with a half typed key', async function () {
+      const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'arazzo-sources-'));
+      const workingDirectory = process.cwd();
+      // a file of the same name, but without operations, in the working directory
+      fs.writeFileSync(
+        path.join(directory, 'openapi.yaml'),
+        'openapi: 3.1.0\ninfo: { title: Other, version: 1.0.0 }\npaths: {}\n',
+      );
+      const doc = TextDocument.create(
+        documentUri,
+        'yaml',
+        0,
+        document('operationId: listPets\npar'),
+      );
+      const service = languageService(true);
+
+      process.chdir(directory);
+      try {
+        const diagnostics = await service.doValidation(doc);
+
+        assert.isTrue(diagnostics.some(({ source }) => source === 'syntax'));
+        assert.isFalse(
+          diagnostics.some(({ code }) => code === codes.ARAZZO_STEP_FIELD_OPERATION_ID_RESOLVED),
+        );
+      } finally {
+        process.chdir(workingDirectory);
+        fs.rmSync(directory, { recursive: true });
+      }
+    });
+
+    it('warns about a different action', async function () {
+      const text = document('operationId: placeOrder\naction: receive', { sources: [events] });
+      const doc = TextDocument.create(documentUri, 'yaml', 0, text);
+      const diagnostics = await languageService(true).doValidation(doc);
+      const diagnostic = diagnostics.find(
+        ({ code }) => code === codes.ARAZZO_STEP_FIELD_ACTION_MATCHES_OPERATION,
+      );
+
+      assert.strictEqual(diagnostic?.severity, DiagnosticSeverity.Warning);
     });
   });
 });
