@@ -18,11 +18,7 @@
       {"range":{"start":{"line":23,"character":12},"end":{"line":27,"character":13}},"message":"must NOT have unevaluated properties","severity":1,"code":0,"source":"Arazzo 1.0 Schema"},
       {"range":{"start":{"line":23,"character":12},"end":{"line":27,"character":13}},"message":"must match exactly one schema in oneOf","severity":1,"code":0,"source":"Arazzo 1.0 Schema"},
       {"range":{"start":{"line":32,"character":14},"end":{"line":32,"character":20}},"message":"must be equal to one of the allowed values","severity":1,"code":0,"source":"Arazzo 1.0 Schema"},
-      {"range":{"start":{"line":30,"character":12},"end":{"line":33,"character":13}},"message":"must have required property 'version'","severity":1,"code":0,"source":"Arazzo 1.0 Schema"},
-      {"range":{"start":{"line":32,"character":14},"end":{"line":32,"character":20}},"message":"must be equal to one of the allowed values","severity":1,"code":0,"source":"Arazzo 1.0 Schema"},
-      {"range":{"start":{"line":30,"character":12},"end":{"line":33,"character":13}},"message":"must match a schema in anyOf","severity":1,"code":0,"source":"Arazzo 1.0 Schema"},
       {"range":{"start":{"line":30,"character":12},"end":{"line":33,"character":13}},"message":"must have property context when property type is present","severity":1,"code":0,"source":"Arazzo 1.0 Schema"},
-      {"range":{"start":{"line":30,"character":12},"end":{"line":33,"character":13}},"message":"must NOT have unevaluated properties","severity":1,"code":0,"source":"Arazzo 1.0 Schema"},
       {"range":{"start":{"line":36,"character":8},"end":{"line":39,"character":9}},"message":"must have required property 'stepId'","severity":1,"code":0,"source":"Arazzo 1.0 Schema"}
     ],
     "betterAjvErrors": [
@@ -40,6 +36,7 @@
       {"range":{"start":{"line":23,"character":12},"end":{"line":27,"character":13}},"message":"\"0\" property must not have unevaluated properties","severity":1,"code":0,"source":"Arazzo 1.0 Schema"},
       {"range":{"start":{"line":23,"character":12},"end":{"line":27,"character":13}},"message":"\"0\" property must match exactly one schema in oneOf","severity":1,"code":0,"source":"Arazzo 1.0 Schema"},
       {"range":{"start":{"line":25,"character":14},"end":{"line":25,"character":18}},"message":"\"in\" property must be equal to one of the allowed values: \"path\", \"query\", \"header\", \"cookie\"","severity":1,"code":0,"source":"Arazzo 1.0 Schema"},
+      {"range":{"start":{"line":30,"character":12},"end":{"line":33,"character":13}},"message":"\"0\" property must have property context when property type is present","severity":1,"code":0,"source":"Arazzo 1.0 Schema"},
       {"range":{"start":{"line":32,"character":14},"end":{"line":32,"character":20}},"message":"\"type\" property must be equal to one of the allowed values: \"simple\", \"regex\", \"jsonpath\", \"xpath\"","severity":1,"code":0,"source":"Arazzo 1.0 Schema"},
       {"range":{"start":{"line":36,"character":8},"end":{"line":39,"character":9}},"message":"\"1\" property must have required property \"stepId\"","severity":1,"code":0,"source":"Arazzo 1.0 Schema"}
     ]
@@ -63,11 +60,7 @@
       {"range":{"start":{"line":15,"character":8},"end":{"line":15,"character":18}},"message":"must NOT have unevaluated properties","severity":1,"code":0,"source":"Arazzo 1.0 Schema"},
       {"range":{"start":{"line":15,"character":8},"end":{"line":15,"character":18}},"message":"must match exactly one schema in oneOf","severity":1,"code":0,"source":"Arazzo 1.0 Schema"},
       {"range":{"start":{"line":21,"character":12},"end":{"line":21,"character":16}},"message":"must be equal to one of the allowed values","severity":1,"code":0,"source":"Arazzo 1.0 Schema"},
-      {"range":{"start":{"line":19,"character":8},"end":{"line":19,"character":23}},"message":"must have required property 'version'","severity":1,"code":0,"source":"Arazzo 1.0 Schema"},
-      {"range":{"start":{"line":21,"character":12},"end":{"line":21,"character":16}},"message":"must be equal to one of the allowed values","severity":1,"code":0,"source":"Arazzo 1.0 Schema"},
-      {"range":{"start":{"line":19,"character":8},"end":{"line":19,"character":23}},"message":"must match a schema in anyOf","severity":1,"code":0,"source":"Arazzo 1.0 Schema"},
       {"range":{"start":{"line":19,"character":8},"end":{"line":19,"character":23}},"message":"must have property context when property type is present","severity":1,"code":0,"source":"Arazzo 1.0 Schema"},
-      {"range":{"start":{"line":19,"character":8},"end":{"line":19,"character":23}},"message":"must NOT have unevaluated properties","severity":1,"code":0,"source":"Arazzo 1.0 Schema"},
       {"range":{"start":{"line":11,"character":4},"end":{"line":11,"character":9}},"message":"must have required property 'stepId'","severity":1,"code":0,"source":"Arazzo 1.0 Schema"}
     ],
     "betterAjvErrors": [
@@ -85,6 +78,7 @@
       {"range":{"start":{"line":15,"character":8},"end":{"line":15,"character":18}},"message":"\"0\" property must not have unevaluated properties","severity":1,"code":0,"source":"Arazzo 1.0 Schema"},
       {"range":{"start":{"line":15,"character":8},"end":{"line":15,"character":18}},"message":"\"0\" property must match exactly one schema in oneOf","severity":1,"code":0,"source":"Arazzo 1.0 Schema"},
       {"range":{"start":{"line":17,"character":12},"end":{"line":17,"character":14}},"message":"\"in\" property must be equal to one of the allowed values: \"path\", \"query\", \"header\", \"cookie\"","severity":1,"code":0,"source":"Arazzo 1.0 Schema"},
+      {"range":{"start":{"line":19,"character":8},"end":{"line":19,"character":23}},"message":"\"0\" property must have property context when property type is present","severity":1,"code":0,"source":"Arazzo 1.0 Schema"},
       {"range":{"start":{"line":21,"character":12},"end":{"line":21,"character":16}},"message":"\"type\" property must be equal to one of the allowed values: \"simple\", \"regex\", \"jsonpath\", \"xpath\"","severity":1,"code":0,"source":"Arazzo 1.0 Schema"},
       {"range":{"start":{"line":11,"character":4},"end":{"line":11,"character":9}},"message":"\"1\" property must have required property \"stepId\"","severity":1,"code":0,"source":"Arazzo 1.0 Schema"}
     ]
