@@ -1,0 +1,257 @@
+{
+  "reason": "The Arazzo 1.0 schema accepts an object as the type of a criterion, and checks it as a Criterion Expression Type Object (schema defect, OAI/Arazzo-Specification#336)",
+  "fixtures": {
+    "arazzo/comprehensive/arazzo-valid.yaml": {
+      "removed": [
+        {
+          "range": {
+            "start": {
+              "line": 73,
+              "character": 12
+            },
+            "end": {
+              "line": 73,
+              "character": 16
+            }
+          },
+          "message": "\"type\" property must be equal to one of the allowed values: \"simple\", \"regex\", \"jsonpath\", \"xpath\"",
+          "severity": 1,
+          "code": 0,
+          "source": "Arazzo 1.0 Schema"
+        }
+      ]
+    },
+    "arazzo/criterion/ARAZZO_CRITERION_FIELD_CONDITION_REGEX_VALID/arazzo-invalid.yaml": {
+      "removed": [
+        {
+          "range": {
+            "start": {
+              "line": 21,
+              "character": 12
+            },
+            "end": {
+              "line": 21,
+              "character": 16
+            }
+          },
+          "message": "\"type\" property must be equal to one of the allowed values: \"simple\", \"regex\", \"jsonpath\", \"xpath\"",
+          "severity": 1,
+          "code": 0,
+          "source": "Arazzo 1.0 Schema"
+        }
+      ],
+      "added": [
+        {
+          "range": {
+            "start": {
+              "line": 22,
+              "character": 14
+            },
+            "end": {
+              "line": 22,
+              "character": 18
+            }
+          },
+          "message": "\"type\" property must be equal to one of the allowed values: \"jsonpath\", \"xpath\"",
+          "severity": 1,
+          "code": 0,
+          "source": "Arazzo 1.0 Schema"
+        }
+      ]
+    },
+    "arazzo/criterion/ARAZZO_CRITERION_FIELD_CONDITION_REGEX_VALID/arazzo-valid.yaml": {
+      "removed": [
+        {
+          "range": {
+            "start": {
+              "line": 21,
+              "character": 12
+            },
+            "end": {
+              "line": 21,
+              "character": 16
+            }
+          },
+          "message": "\"type\" property must be equal to one of the allowed values: \"simple\", \"regex\", \"jsonpath\", \"xpath\"",
+          "severity": 1,
+          "code": 0,
+          "source": "Arazzo 1.0 Schema"
+        }
+      ],
+      "added": [
+        {
+          "range": {
+            "start": {
+              "line": 22,
+              "character": 14
+            },
+            "end": {
+              "line": 22,
+              "character": 18
+            }
+          },
+          "message": "\"type\" property must be equal to one of the allowed values: \"jsonpath\", \"xpath\"",
+          "severity": 1,
+          "code": 0,
+          "source": "Arazzo 1.0 Schema"
+        }
+      ]
+    },
+    "arazzo/expressionType/ARAZZO_EXPRESSION_TYPE_FIELD_TYPE_EQUALS/arazzo-invalid.yaml": {
+      "removed": [
+        {
+          "range": {
+            "start": {
+              "line": 21,
+              "character": 12
+            },
+            "end": {
+              "line": 21,
+              "character": 16
+            }
+          },
+          "message": "\"type\" property must be equal to one of the allowed values: \"simple\", \"regex\", \"jsonpath\", \"xpath\"",
+          "severity": 1,
+          "code": 0,
+          "source": "Arazzo 1.0 Schema"
+        }
+      ],
+      "added": [
+        {
+          "range": {
+            "start": {
+              "line": 22,
+              "character": 14
+            },
+            "end": {
+              "line": 22,
+              "character": 18
+            }
+          },
+          "message": "\"type\" property must be equal to one of the allowed values: \"jsonpath\", \"xpath\"",
+          "severity": 1,
+          "code": 0,
+          "source": "Arazzo 1.0 Schema"
+        }
+      ]
+    },
+    "arazzo/expressionType/ARAZZO_EXPRESSION_TYPE_FIELD_TYPE_EQUALS/arazzo-valid.yaml": {
+      "removed": [
+        {
+          "range": {
+            "start": {
+              "line": 21,
+              "character": 12
+            },
+            "end": {
+              "line": 21,
+              "character": 16
+            }
+          },
+          "message": "\"type\" property must be equal to one of the allowed values: \"simple\", \"regex\", \"jsonpath\", \"xpath\"",
+          "severity": 1,
+          "code": 0,
+          "source": "Arazzo 1.0 Schema"
+        }
+      ]
+    },
+    "arazzo/expressionType/ARAZZO_EXPRESSION_TYPE_FIELD_TYPE_REQUIRED/arazzo-invalid.yaml": {
+      "removed": [
+        {
+          "range": {
+            "start": {
+              "line": 21,
+              "character": 12
+            },
+            "end": {
+              "line": 21,
+              "character": 16
+            }
+          },
+          "message": "\"type\" property must be equal to one of the allowed values: \"simple\", \"regex\", \"jsonpath\", \"xpath\"",
+          "severity": 1,
+          "code": 0,
+          "source": "Arazzo 1.0 Schema"
+        }
+      ],
+      "added": [
+        {
+          "range": {
+            "start": {
+              "line": 21,
+              "character": 12
+            },
+            "end": {
+              "line": 21,
+              "character": 16
+            }
+          },
+          "message": "\"type\" property must have required property \"type\"",
+          "severity": 1,
+          "code": 0,
+          "source": "Arazzo 1.0 Schema"
+        }
+      ]
+    },
+    "arazzo/expressionType/ARAZZO_EXPRESSION_TYPE_FIELD_TYPE_REQUIRED/arazzo-valid.yaml": {
+      "removed": [
+        {
+          "range": {
+            "start": {
+              "line": 21,
+              "character": 12
+            },
+            "end": {
+              "line": 21,
+              "character": 16
+            }
+          },
+          "message": "\"type\" property must be equal to one of the allowed values: \"simple\", \"regex\", \"jsonpath\", \"xpath\"",
+          "severity": 1,
+          "code": 0,
+          "source": "Arazzo 1.0 Schema"
+        }
+      ]
+    },
+    "json-schema-providers/arazzo-1-0.json": {
+      "added": [
+        {
+          "range": {
+            "start": {
+              "line": 30,
+              "character": 12
+            },
+            "end": {
+              "line": 33,
+              "character": 13
+            }
+          },
+          "message": "\"0\" property must have property context when property type is present",
+          "severity": 1,
+          "code": 0,
+          "source": "Arazzo 1.0 Schema"
+        }
+      ]
+    },
+    "json-schema-providers/arazzo-1-0.yaml": {
+      "added": [
+        {
+          "range": {
+            "start": {
+              "line": 19,
+              "character": 8
+            },
+            "end": {
+              "line": 19,
+              "character": 23
+            }
+          },
+          "message": "\"0\" property must have property context when property type is present",
+          "severity": 1,
+          "code": 0,
+          "source": "Arazzo 1.0 Schema"
+        }
+      ]
+    }
+  }
+}

@@ -41,6 +41,15 @@ import workflowIdSourceTypeConsistencyLint from './workflow-id--source-type-cons
 import dependsOnSourceTypeConsistencyLint from './depends-on--source-type-consistency.ts';
 import allowedFields10Lint from './allowed-fields-1-0.ts';
 import allowedFields11Lint from './allowed-fields-1-1.ts';
+import requestBodyNotWithWorkflowIdLint from './request-body--not-with-workflow-id.ts';
+import actionOnlyAsyncapiLint from './action--only-asyncapi.ts';
+import actionRequiredForAsyncapiLint from './action--required-for-asyncapi.ts';
+import actionRequiredForChannelPathLint from './action--required-for-channel-path.ts';
+import operationPathSourceDescriptionLint from './operation-path--source-description.ts';
+import channelPathSourceDescriptionLint from './channel-path--source-description.ts';
+import operationIdQualifiedLint from './operation-id--qualified.ts';
+import operationIdResolvedLint from './operation-id--resolved.ts';
+import actionMatchesOperationLint from './action--matches-operation.ts';
 
 const lints = [
   stepIdRequiredLint,
@@ -86,6 +95,15 @@ const lints = [
   dependsOnSourceTypeConsistencyLint,
   allowedFields10Lint,
   allowedFields11Lint,
+  requestBodyNotWithWorkflowIdLint,
+  actionOnlyAsyncapiLint,
+  actionRequiredForAsyncapiLint,
+  actionRequiredForChannelPathLint,
+  operationPathSourceDescriptionLint,
+  channelPathSourceDescriptionLint,
+  operationIdQualifiedLint,
+  operationIdResolvedLint,
+  actionMatchesOperationLint,
 ];
 
 export default lints;

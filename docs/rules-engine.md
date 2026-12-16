@@ -276,6 +276,22 @@ Supported casing styles are: `'camel'`, `'cobol'`, `'flat'`, `'kebab'`, `'macro'
 
 `apilintArazzoConditionRegexValid(element)` validates a Criterion `condition` is a syntactically valid regular expression, but only when the sibling `type` field is `'regex'` (or an Expression Type Object with `type: 'regex'`).
 
+`apilintArazzoConditionJSONPathValid(element)` is the JSONPath counterpart of the above: it validates a Criterion `condition` against RFC 9535 when `type` is `'jsonpath'`, or an Expression Type Object with `version: rfc9535`. A condition in the earlier `draft-goessner-dispatch-jsonpath-00`, which has no formal grammar, is not checked, nor is one with an embedded `{$...}` expression, or with functions nested more than 6 deep, which the parser takes too long for.
+
+The functions below resolve references, and live in `services/validation/arazzo-linter-functions.ts`. What cannot be told from the document passes: a source description without a `type`, or an expression in `components`, which belongs to no workflow.
+
+`apilintArazzoStepReferencesResolved(element)` validates that each `$steps.<stepId>.outputs.<name>` in a string names a step of the workflow the string is in. `apilintArazzoSourceDescriptionReferencesResolved(element)` validates that each `$sourceDescriptions.<name>` names a declared source description, and `apilintArazzoMessageExpressionAllowed(element)` that `$message` is not used in a step that targets an OpenAPI operation. All three find the expressions of a string as a whole, embedded as `{$...}`, or as operands of a simple condition, and only where the specification has Runtime Expressions (`outputs`, `payload`, `condition`, ...), so text that mentions an expression is not reported. In the fields of any type of value (`payload`, `value`), what is not a complete expression is literal text, and property names always are. Their rules are in `config/arazzo/string/`, on string elements rather than on the fields that hold them, which puts the diagnostic on the expression and not on the whole `outputs` or `payload`.
+
+`apilintArazzoComponentReferenceResolved(element)` validates that a Reusable Object's `reference` resolves to an entry of `components`, of the kind that the list it is in takes.
+
+`apilintArazzoSourceDescriptionPath(element)` validates that an `operationPath` or a `channelPath` identifies its source description with a `$sourceDescriptions` Runtime Expression, embedded or not.
+
+`apilintArazzoOperationIdQualified(element)` validates that an `operationId` names its source description when more than one declares a `type` other than `arazzo`.
+
+`apilintArazzoStepSourceType(element, types[])` is meant for `conditions`: it tells whether a step object targets a source description of one of the given types.
+
+`apilintArazzoOperationIdResolved(element)` validates that an `operationId` names an operation of its source description, and `apilintArazzoActionMatchesOperation(element)` that a step's `action` is the one of its AsyncAPI 3 operation. Both need the source descriptions parsed along with the document (`parseContext.arazzo.sourceDescriptionsResolution` with a `fileAllowList`), and pass when the source was not parsed, was parsed with errors, or holds operations behind a reference to another document or to a place, such as an extension, where they are not recognized as operations.
+
 ### Completion helpers
 
 Some functions in `linter-functions.ts` are completion helpers rather than validators:
@@ -326,6 +342,7 @@ config/
         allowed-fields-1-0.ts        # Version-split rule: Arazzo 1.0.x field list
         allowed-fields-1-1.ts        # Version-split rule: Arazzo 1.1+ field list (superset)
         ...
+    string/                          # Rules on the Runtime Expressions strings hold
     selector/                        # New in Arazzo 1.1 (no "required" rules - apidom only
       ...                            # recognizes the element once all fields are present)
   common/
