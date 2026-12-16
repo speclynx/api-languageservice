@@ -112,6 +112,7 @@ export enum ApilintCodes {
     // (undocumented)
     ARAZZO_CRITERION = 9100000,
     // (undocumented)
+    // (undocumented)
     ARAZZO_CRITERION_FIELD_CONDITION_REGEX_VALID = 9100102,
     // (undocumented)
     ARAZZO_CRITERION_FIELD_CONDITION_REQUIRED = 9100100,
@@ -258,7 +259,17 @@ export enum ApilintCodes {
     // (undocumented)
     ARAZZO_REUSABLE_FIELD_REFERENCE_REQUIRED = 9140100,
     // (undocumented)
+    ARAZZO_REUSABLE_FIELD_REFERENCE_RESOLVED = 9140102,
+    // (undocumented)
     ARAZZO_REUSABLE_FIELD_REFERENCE_TYPE = 9140101,
+    // (undocumented)
+    ARAZZO_RUNTIME_EXPRESSION = 9160000,
+    // (undocumented)
+    ARAZZO_RUNTIME_EXPRESSION_MESSAGE_NOT_OPENAPI = 9160300,
+    // (undocumented)
+    ARAZZO_RUNTIME_EXPRESSION_SOURCE_DESCRIPTION_RESOLVED = 9160200,
+    // (undocumented)
+    ARAZZO_RUNTIME_EXPRESSION_STEP_RESOLVED = 9160100,
     // (undocumented)
     ARAZZO_SELECTOR = 9150000,
     // (undocumented)
@@ -324,9 +335,13 @@ export enum ApilintCodes {
     // (undocumented)
     ARAZZO_STEP_FIELD_ACTION_EQUALS = 9051401,
     // (undocumented)
+    // (undocumented)
+    // (undocumented)
+    // (undocumented)
     ARAZZO_STEP_FIELD_ACTION_TYPE = 9051400,
     // (undocumented)
     ARAZZO_STEP_FIELD_CHANNEL_PATH_MUTUALLY_EXCLUSIVE = 9051101,
+    // (undocumented)
     // (undocumented)
     ARAZZO_STEP_FIELD_CHANNEL_PATH_TYPE = 9051100,
     // (undocumented)
@@ -354,6 +369,8 @@ export enum ApilintCodes {
     // (undocumented)
     ARAZZO_STEP_FIELD_OPERATION_ID_MUTUALLY_EXCLUSIVE = 9051000,
     // (undocumented)
+    // (undocumented)
+    // (undocumented)
     ARAZZO_STEP_FIELD_OPERATION_ID_SOURCE_TYPE = 9050306,
     // (undocumented)
     ARAZZO_STEP_FIELD_OPERATION_ID_TYPE = 9050300,
@@ -361,6 +378,7 @@ export enum ApilintCodes {
     ARAZZO_STEP_FIELD_OPERATION_PATH_MUTUALLY_EXCLUSIVE = 9051001,
     // (undocumented)
     ARAZZO_STEP_FIELD_OPERATION_PATH_PREFER_OPERATION_ID = 9050303,
+    // (undocumented)
     // (undocumented)
     ARAZZO_STEP_FIELD_OPERATION_PATH_TYPE = 9050301,
     // (undocumented)
@@ -377,6 +395,7 @@ export enum ApilintCodes {
     ARAZZO_STEP_FIELD_PARAMETERS_TYPE = 9050900,
     // (undocumented)
     ARAZZO_STEP_FIELD_PARAMETERS_UNIQUE = 9050901,
+    // (undocumented)
     // (undocumented)
     ARAZZO_STEP_FIELD_REQUEST_BODY_TYPE = 9050400,
     // (undocumented)

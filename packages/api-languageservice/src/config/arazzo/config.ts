@@ -16,6 +16,7 @@ import payloadReplacementMeta from './payloadReplacement/meta.ts';
 import reusableMeta from './reusable/meta.ts';
 import selectorMeta from './selector/meta.ts';
 import schemaMeta from './JSONSchema/meta.ts';
+import stringMeta from './string/meta.ts';
 import ApilintCodes from '../codes.ts';
 
 export default {
@@ -47,4 +48,5 @@ export default {
   reusable: reusableMeta,
   selector: selectorMeta,
   JSONSchema: schemaMeta,
+  string: stringMeta,
 };

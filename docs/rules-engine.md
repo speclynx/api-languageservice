@@ -276,6 +276,12 @@ Supported casing styles are: `'camel'`, `'cobol'`, `'flat'`, `'kebab'`, `'macro'
 
 `apilintArazzoConditionRegexValid(element)` validates a Criterion `condition` is a syntactically valid regular expression, but only when the sibling `type` field is `'regex'` (or an Expression Type Object with `type: 'regex'`).
 
+The functions below resolve references, and live in `services/validation/arazzo-linter-functions.ts`. What cannot be told from the document passes: a source description without a `type`, or an expression in `components`, which belongs to no workflow.
+
+`apilintArazzoStepReferencesResolved(element)` validates that each `$steps.<stepId>.outputs.<name>` in a string names a step of the workflow the string is in. `apilintArazzoSourceDescriptionReferencesResolved(element)` validates that each `$sourceDescriptions.<name>` names a declared source description, and `apilintArazzoMessageExpressionAllowed(element)` that `$message` is not used in a step that targets an OpenAPI operation. All three find the expressions of a string as a whole, embedded as `{$...}`, or as operands of a simple condition, and only where the specification has Runtime Expressions (`outputs`, `payload`, `condition`, ...), so text that mentions an expression is not reported. In the fields of any type of value (`payload`, `value`), what is not a complete expression is literal text, and property names always are. Their rules are in `config/arazzo/string/`, on string elements rather than on the fields that hold them, which puts the diagnostic on the expression and not on the whole `outputs` or `payload`.
+
+`apilintArazzoComponentReferenceResolved(element)` validates that a Reusable Object's `reference` resolves to an entry of `components`, of the kind that the list it is in takes.
+
 ### Completion helpers
 
 Some functions in `linter-functions.ts` are completion helpers rather than validators:
@@ -326,6 +332,7 @@ config/
         allowed-fields-1-0.ts        # Version-split rule: Arazzo 1.0.x field list
         allowed-fields-1-1.ts        # Version-split rule: Arazzo 1.1+ field list (superset)
         ...
+    string/                          # Rules on the Runtime Expressions strings hold
     selector/                        # New in Arazzo 1.1 (no "required" rules - apidom only
       ...                            # recognizes the element once all fields are present)
   common/
