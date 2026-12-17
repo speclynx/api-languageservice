@@ -883,6 +883,15 @@ export class DefaultValidationService implements ValidationService {
         `[perf] doValidation: reference validation took ${(performance.now() - tRefValidation).toFixed(2)}ms | refElements: ${refElements.length}`,
       );
     const tJsonPath = profiling ? performance.now() : 0;
+    // an expression that cannot be evaluated is logged and skipped, and the others still run
+    const elementsAt = (expression: string): Element[] => {
+      try {
+        return evaluate(api, expression);
+      } catch (e) {
+        error('error in retrieving jsonpath rules', e);
+        return [];
+      }
+    };
     try {
       const rules = this.settings?.metadata?.rules;
       if (rules && rules[docNs]?.lint) {
@@ -897,30 +906,14 @@ export class DefaultValidationService implements ValidationService {
             r.givenFormat === LinterGivenFormat.JSONPATH &&
             matchesCategory
           ) {
-            const matchesArray = r.given !== undefined && Array.isArray(r.given);
-            if (matchesArray) {
-              for (const givenItem of r.given as string[]) {
-                const elements: Element[] = evaluate(api, givenItem);
-                elements.forEach((el) => {
-                  this.processRule(r, diagnostics, textDocument, api, el, docNs, specVersion);
-                });
-              }
-            }
-            const matchesString = r.given !== undefined && typeof r.given === 'string';
-            if (matchesString) {
-              const elements: Element[] = evaluate(api, r.given as string);
-              if (elements && elements.length > 0) {
-                for (const ruleElement of elements) {
-                  this.processRule(
-                    r,
-                    diagnostics,
-                    textDocument,
-                    api,
-                    ruleElement,
-                    docNs,
-                    specVersion,
-                  );
-                }
+            const expressions = Array.isArray(r.given)
+              ? r.given
+              : typeof r.given === 'string'
+                ? [r.given]
+                : [];
+            for (const expression of expressions) {
+              for (const element of elementsAt(expression)) {
+                this.processRule(r, diagnostics, textDocument, api, element, docNs, specVersion);
               }
             }
           }
