@@ -22,6 +22,40 @@ export interface RuleResult {
 }
 
 /**
+ * A copy of a rule's data for one diagnostic: plain arrays and objects are copied all the way down,
+ * so that a client changing one diagnostic's data changes neither the rule nor another diagnostic.
+ * A cycle among them is copied as a cycle, and an object keeps its prototype (`Object.prototype`
+ * or none). Anything else, such as a function or a class instance a host put there, is kept as it
+ * is, unlike a general deep clone, which would copy an ApiDOM element as well.
+ */
+const copyData = <T>(value: T, copies = new WeakMap<object, unknown>()): T => {
+  if (value === null || typeof value !== 'object') return value;
+  if (copies.has(value)) return copies.get(value) as T;
+  if (Array.isArray(value)) {
+    const copy: unknown[] = new Array(value.length);
+    copies.set(value, copy);
+    value.forEach((item, index) => {
+      copy[index] = copyData(item, copies);
+    });
+    return copy as T;
+  }
+  const prototype = Object.getPrototypeOf(value);
+  if (prototype !== Object.prototype && prototype !== null) return value;
+  const copy: Record<string, unknown> = Object.create(prototype);
+  copies.set(value, copy);
+  for (const [key, item] of Object.entries(value)) {
+    // defined, not assigned, so that a key named __proto__ stays a key
+    Object.defineProperty(copy, key, {
+      value: copyData(item, copies),
+      enumerable: true,
+      writable: true,
+      configurable: true,
+    });
+  }
+  return copy as T;
+};
+
+/**
  * The LSP diagnostic of a result. Its range starts as ApiDOM's range of the element, or the first
  * characters of the document for the root. A `value` marker moves it to the value of the rule's
  * target, where the element has one. A `key` marker moves it to the key of the rule's marker
@@ -73,7 +107,7 @@ export function toDiagnostic(result: RuleResult): Diagnostic {
   const diagnostic = Diagnostic.create(range, result.message!, result.severity, meta.code);
   diagnostic.source = meta.source;
   if (meta.data) {
-    diagnostic.data = meta.data;
+    diagnostic.data = copyData(meta.data);
   }
   return diagnostic;
 }
