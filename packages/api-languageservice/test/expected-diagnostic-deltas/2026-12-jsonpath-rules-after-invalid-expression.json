@@ -1,0 +1,45 @@
+{
+  "reason": "An invalid JSONPath expression in a custom rule's given is logged and skipped, and the JSONPath rules and expressions after it still run; before, it stopped them all (defect fix)",
+  "fixtures": {
+    "custom-rules-invalid-jsonpath/openapi-3-1.yaml": {
+      "added": [
+        {
+          "range": {
+            "start": {
+              "line": 3,
+              "character": 2
+            },
+            "end": {
+              "line": 3,
+              "character": 7
+            }
+          },
+          "message": "the title must be camelCase",
+          "severity": 3,
+          "code": 9900202,
+          "source": "apilint"
+        }
+      ]
+    },
+    "merge base's version of custom-rules-invalid-jsonpath/openapi-3-1.yaml": {
+      "added": [
+        {
+          "range": {
+            "start": {
+              "line": 3,
+              "character": 2
+            },
+            "end": {
+              "line": 3,
+              "character": 7
+            }
+          },
+          "message": "the title must be camelCase",
+          "severity": 3,
+          "code": 9900202,
+          "source": "apilint"
+        }
+      ]
+    }
+  }
+}

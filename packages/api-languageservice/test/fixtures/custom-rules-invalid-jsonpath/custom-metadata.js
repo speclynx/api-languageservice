@@ -1,7 +1,7 @@
 // Custom rules for the fixture beside this file, added to the built-in ones by the built-in
-// diagnostics check (scripts/diagnostics-snapshot.mjs). An invalid JSONPath expression makes the
-// engine log one error and skip every JSONPath rule after it, so title-camel-case reports
-// nothing today; a fix shows up here as its diagnostic, added.
+// diagnostics check (scripts/diagnostics-snapshot.mjs). An invalid JSONPath expression is logged
+// and skipped, and the JSONPath rules after it still run, so title-camel-case reports the title.
+// Until December 2026 the error stopped every JSONPath rule after it.
 
 export const rules = {
   openapi: {
