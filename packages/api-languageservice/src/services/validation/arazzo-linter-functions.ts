@@ -160,6 +160,12 @@ const sourceDescriptionOf = (element: Element, reference: string): Element | und
 
 const isArazzoSource = (source: Element): boolean => stringField(source, 'type') === 'arazzo';
 
+/** Whether an unqualified `operationId` is ambiguous. Sources without a `type` are not counted. */
+const hasMultipleOperationSources = (element: Element): boolean =>
+  sourceDescriptionsOf(element).filter(
+    (source) => stringField(source, 'type') !== undefined && !isArazzoSource(source),
+  ).length > 1;
+
 /** The Runtime Expression a string starts with: the whole string, or one embedded as `{$...}`. */
 const leadingExpression = (value: string): string | undefined => {
   if (value.startsWith('$')) return value;
@@ -272,6 +278,17 @@ export const arazzoLinterFunctions: FunctionItem[] = [
       if (name === undefined) return true;
       const sourceField = reference.slice(name.length + 1);
       return sourceField === 'url' || sourceField.startsWith('x-');
+    },
+  },
+  {
+    functionName: 'apilintArazzoOperationIdQualified',
+    function: (element: Element): boolean => {
+      // Validate that an operationId names its source description when there are several to pick from
+      if (!element || !isString(element)) return true;
+      const value = toValue(element) as string;
+      if (value.length === 0 || leadingExpression(value)?.startsWith(SOURCE_DESCRIPTIONS))
+        return true;
+      return !hasMultipleOperationSources(element);
     },
   },
   {

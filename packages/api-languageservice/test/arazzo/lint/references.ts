@@ -19,6 +19,7 @@ const referenceCodes = [
   codes.ARAZZO_STEP_FIELD_ACTION_REQUIRED_FOR_ASYNCAPI,
   codes.ARAZZO_STEP_FIELD_OPERATION_PATH_SOURCE_DESCRIPTION,
   codes.ARAZZO_STEP_FIELD_CHANNEL_PATH_SOURCE_DESCRIPTION,
+  codes.ARAZZO_STEP_FIELD_OPERATION_ID_QUALIFIED,
 ] as number[];
 
 type Source = [name: string, type: string | undefined, url?: string];
@@ -344,6 +345,22 @@ channelPath: '{$sourceDescriptions.petStore.listPets}'`,
         '$sourceDescriptions.petStore#/paths/~1pets/get',
       ],
     ],
+  },
+  {
+    name: 'an unqualified operationId with several sources that have operations',
+    step: 'operationId: listPets',
+    sources: [petStore, events],
+    expected: [[codes.ARAZZO_STEP_FIELD_OPERATION_ID_QUALIFIED, 'listPets']],
+  },
+  {
+    name: 'an operationId qualified by an embedded expression',
+    step: `operationId: '{$sourceDescriptions.petStore.listPets}'`,
+    sources: [petStore, events],
+  },
+  {
+    name: 'an unqualified operationId with one such source beside an Arazzo one',
+    step: 'operationId: listPets',
+    sources: [petStore, ['flows', 'arazzo']],
   },
 ];
 
