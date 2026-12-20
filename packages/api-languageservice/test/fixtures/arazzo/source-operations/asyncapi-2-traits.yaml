@@ -1,0 +1,25 @@
+asyncapi: 2.6.0
+info:
+  title: Orders
+  version: 1.0.0
+channels:
+  orders:
+    publish:
+      traits:
+        - operationId: placeOrder
+      message:
+        payload:
+          type: object
+  cancellations:
+    publish:
+      traits:
+        - $ref: '#/components/operationTraits/cancel'
+      message:
+        payload:
+          type: object
+components:
+  operationTraits:
+    cancel:
+      operationId: cancelOrder
+    unused:
+      operationId: ghostOrder

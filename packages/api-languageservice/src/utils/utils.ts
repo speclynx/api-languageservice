@@ -45,6 +45,7 @@ import {
   LogLevel,
   Metadata,
   MetadataMaps,
+  NamespaceVersion,
   Pointer,
 } from '../apidom-language-types.ts';
 import { standardLinterfunctionsMap } from '../services/validation/linter-functions.ts';
@@ -282,6 +283,29 @@ export function findLocalReferences(doc: Element, targetJsonPointer: string): Po
   // TODO better sorting, NS plugin..
   pointers.sort((a, b) => (a.ref.split('/').length > b.ref.split('/').length ? 1 : -1));
   return pointers;
+}
+
+/**
+ * Whether a namespace and version are among target specs. A version with an `x` matches the
+ * versions it is a prefix of, and an entry without a version every version. No target specs match
+ * everything.
+ */
+export function matchesTargetSpecs(
+  targetSpecs: NamespaceVersion[] | undefined,
+  namespace: string,
+  version: string,
+): boolean {
+  if (!targetSpecs) return true;
+  return targetSpecs.some((nsv) => {
+    if (!nsv.version || nsv.version === '') {
+      return nsv.namespace === namespace;
+    } else if (nsv.version.includes('x')) {
+      const prefix = nsv.version.split('x', 1)[0].trim();
+      return nsv.namespace === namespace && version.startsWith(prefix);
+    } else {
+      return nsv.namespace === namespace && nsv.version === version;
+    }
+  });
 }
 
 export function checkConditions(
