@@ -1,0 +1,166 @@
+import { Element, MemberElement, includesClasses } from '@speclynx/apidom-datamodel';
+import { toValue } from '@speclynx/apidom-core';
+import { extract as extractRuntimeExpressions } from '@swaggerexpert/arazzo-runtime-expression';
+
+import { isArray, isMember, isObject, isString } from '../../utils/utils.ts';
+import { FunctionItem } from '../../apidom-language-types.ts';
+
+/**
+ * Linter functions that resolve the references of an Arazzo document within the document. They
+ * never guess: what cannot be told from the document passes.
+ */
+
+const field = (element: Element | undefined, key: string): Element | undefined =>
+  element && isObject(element) ? element.get(key) : undefined;
+
+const stringField = (element: Element | undefined, key: string): string | undefined => {
+  const value = field(element, key);
+  return value && isString(value) ? (toValue(value) as string) : undefined;
+};
+
+const items = (element: Element | undefined): Element[] =>
+  element && isArray(element) ? [...element] : [];
+
+const closest = (element: Element, type: string): Element | undefined => {
+  let node: Element | undefined = element;
+  while (node && node.element !== type) {
+    node = node.parent;
+  }
+  return node;
+};
+
+/**
+ * The fields whose string values may hold Runtime Expressions, per the type of the element the
+ * field belongs to. A value nested in one of them (an object in `payload`) belongs to it as well.
+ */
+const EXPRESSION_FIELDS: Record<string, string[]> = {
+  workflow: ['outputs', 'dependsOn'],
+  step: [
+    'operationId',
+    'operationPath',
+    'channelPath',
+    'workflowId',
+    'dependsOn',
+    'correlationId',
+    'outputs',
+  ],
+  successAction: ['workflowId'],
+  failureAction: ['workflowId'],
+  criterion: ['context', 'condition'],
+  parameter: ['value'],
+  reusable: ['value'],
+  requestBody: ['payload'],
+  payloadReplacement: ['value'],
+  selector: ['context'],
+};
+
+/** The fields of any type of value, where a string may as well be literal text. */
+const FREE_FORM_FIELDS = ['payload', 'value'];
+
+/** The field of `EXPRESSION_FIELDS` a string is a value of, or is nested in as a value. */
+const expressionField = (element: Element): string | undefined => {
+  const { parent } = element;
+  // the name of a property is literal
+  if (parent && isMember(parent) && (parent as MemberElement).key === element) return undefined;
+
+  let node: Element | undefined = element;
+  let key: string | undefined;
+  while (node) {
+    if (isMember(node)) {
+      key = toValue((node as MemberElement).key as Element) as string;
+    } else if (EXPRESSION_FIELDS[node.element]) {
+      return key !== undefined && EXPRESSION_FIELDS[node.element].includes(key) ? key : undefined;
+    }
+    node = node.parent;
+  }
+  return undefined;
+};
+
+/** The type of a criterion's condition, with the version when an Expression Type Object sets it. */
+const criterionType = (criterion: Element): { type?: string; version?: string } => {
+  const type = field(criterion, 'type');
+  if (!type) return { type: 'simple' };
+  if (isString(type)) return { type: toValue(type) as string };
+  return { type: stringField(type, 'type'), version: stringField(type, 'version') };
+};
+
+/** A quoted literal in a simple condition, and an operand that may be a Runtime Expression. */
+const CONDITION_LITERAL = /'(?:[^']|'')*'|"[^"]*"/g;
+const CONDITION_OPERAND = /\$[^\s=!<>&|()]*/g;
+
+/**
+ * The Runtime Expressions of a string: the whole string, the ones embedded in it as `{$...}`, or
+ * the operands of a simple condition. In a field of any type of value, what is not a complete
+ * expression is literal text (`$steps.count` in a payload).
+ */
+const expressionsOf = (element: Element, value: string): string[] => {
+  // ApiDOM marks a string that is an expression as a whole: always where the specification types
+  // the field as one, and in a field of any type of value when the whole string is one. A marked
+  // string may still embed its expression in braces, which the extraction below finds.
+  if (includesClasses(element, ['runtime-expression']) && value.startsWith('$')) return [value];
+  const expressionFieldName = expressionField(element);
+  if (expressionFieldName === undefined) return [];
+
+  const criterion = element.parent?.parent;
+  if (
+    criterion?.element === 'criterion' &&
+    field(criterion, 'condition') === element &&
+    criterionType(criterion).type === 'simple'
+  ) {
+    return value.replace(CONDITION_LITERAL, "''").match(CONDITION_OPERAND) ?? [];
+  }
+  if (value.startsWith('$') && !FREE_FORM_FIELDS.includes(expressionFieldName)) return [value];
+  // only valid expressions are extracted, so that braces in literal text stay text
+  return extractRuntimeExpressions(value, { strict: false });
+};
+
+/** What follows `prefix` (e.g. `$steps.`) in each Runtime Expression of a string. */
+const expressionReferences = (element: Element, prefix: string): string[] => {
+  const value = toValue(element) as string;
+  if (!value.includes(prefix)) return [];
+  return expressionsOf(element, value)
+    .filter((expression) => expression.startsWith(prefix))
+    .map((expression) => expression.slice(prefix.length));
+};
+
+/**
+ * The name a reference starts with, out of the declared ones. Names are compared with the reference
+ * rather than cut out of it, as the specification only recommends what characters they consist of.
+ */
+const findReferencedName = (reference: string, names: string[]): string | undefined =>
+  names
+    .filter(
+      (name) =>
+        name.length > 0 &&
+        reference.startsWith(name) &&
+        !/^[A-Za-z0-9_-]/.test(reference.slice(name.length)),
+    )
+    .sort((a, b) => b.length - a.length)[0];
+
+const namesOf = (elements: Element[], key: string): string[] =>
+  elements
+    .map((element) => stringField(element, key))
+    .filter((name): name is string => name !== undefined);
+
+export const arazzoLinterFunctions: FunctionItem[] = [
+  {
+    functionName: 'apilintArazzoStepReferencesResolved',
+    function: (element: Element): boolean => {
+      // Validate that each `$steps.<stepId>.outputs.<name>` of a string names a step of the workflow
+      // it is in. One that ends early is still being written.
+      // In `components` there is no workflow to resolve it against.
+      if (!element || !isString(element)) return true;
+      const references = expressionReferences(element, '$steps.').filter((ref) => ref.length > 0);
+      if (references.length === 0) return true;
+      const workflow = closest(element, 'workflow');
+      if (!workflow) return true;
+      const stepIds = namesOf(items(field(workflow, 'steps')), 'stepId');
+      return references.every((reference) => {
+        const stepId = findReferencedName(reference, stepIds);
+        if (stepId === undefined) return false;
+        const rest = reference.slice(stepId.length);
+        return rest.startsWith('.outputs.') || '.outputs.'.startsWith(rest);
+      });
+    },
+  },
+];

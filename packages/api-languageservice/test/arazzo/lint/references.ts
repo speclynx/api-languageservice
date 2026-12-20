@@ -1,0 +1,206 @@
+import { assert } from 'chai';
+import { Diagnostic } from 'vscode-languageserver-types';
+import { TextDocument } from 'vscode-languageserver-textdocument';
+
+import getLanguageService from '../../../src/apidom-language-service.ts';
+import codes from '../../../src/config/codes.ts';
+import { metadata } from '../../metadata.ts';
+import { logPerformance, logLevel } from '../../test-utils.ts';
+
+const documentUri = 'file:///references.arazzo.yaml';
+
+const referenceCodes = [codes.ARAZZO_RUNTIME_EXPRESSION_STEP_RESOLVED] as number[];
+
+type Source = [name: string, type: string | undefined, url?: string];
+
+const petStore: Source = ['petStore', 'openapi', './openapi.yaml'];
+
+/** An Arazzo document with the given sources and the YAML of the steps after a first one. */
+const document = (
+  step: string,
+  { version = '1.1.0', sources = [petStore], rest = '' }: Partial<Options> = {},
+): string => `arazzo: ${version}
+info:
+  title: References
+  version: 1.0.0
+sourceDescriptions:
+${sources
+  .map(
+    ([name, type, url = './missing.yaml']) =>
+      `  - name: ${name}\n    url: ${url}\n${type ? `    type: ${type}\n` : ''}`,
+  )
+  .join('')}workflows:
+  - workflowId: main
+    steps:
+      - stepId: first
+        workflowId: other
+      - stepId: second
+${step.replace(/^(?=.)/gm, '        ')}
+  - workflowId: other
+    steps:
+      - stepId: elsewhere
+        workflowId: main
+${rest}`;
+
+interface Options {
+  version: string;
+  sources: Source[];
+  rest: string;
+}
+
+interface Case extends Partial<Options> {
+  name: string;
+  step: string;
+  /** Text each expected diagnostic is on, with its code. */
+  expected?: [code: number, text: string][];
+}
+
+const components = `components:
+  parameters:
+    page.size:
+      name: size
+      in: query
+      value: $steps.unknown.outputs.size
+`;
+
+const cases: Case[] = [
+  // $steps
+  {
+    name: 'a $steps expression naming no step, at each place an expression may be',
+    step: `operationId: listPets
+parameters:
+  - name: a
+    in: query
+    value: $steps.p1.outputs.x
+requestBody:
+  payload:
+    nested: [$steps.p2.outputs.x, 'text {$steps.first.outputs.x} {$steps.p3.outputs.x}']
+  replacements:
+    - target: /a
+      value: $steps.p4.outputs.x
+successCriteria:
+  - context: $steps.p5.outputs.x
+    condition: ok
+    type: regex
+  - condition: $steps.p6.outputs.x == 1
+outputs:
+  o: $steps.p7.outputs.x`,
+    expected: [
+      '$steps.p1.outputs.x',
+      '$steps.p2.outputs.x',
+      "'text {$steps.first.outputs.x} {$steps.p3.outputs.x}'",
+      '$steps.p4.outputs.x',
+      '$steps.p5.outputs.x',
+      '$steps.p6.outputs.x == 1',
+      '$steps.p7.outputs.x',
+    ].map((text) => [codes.ARAZZO_RUNTIME_EXPRESSION_STEP_RESOLVED, text]),
+  },
+  {
+    name: 'a $steps expression naming a step of another workflow',
+    step: 'operationId: listPets\noutputs:\n  o: $steps.elsewhere.outputs.x',
+    expected: [[codes.ARAZZO_RUNTIME_EXPRESSION_STEP_RESOLVED, '$steps.elsewhere.outputs.x']],
+  },
+  {
+    name: 'a braced $steps expression naming no step',
+    step: "operationId: listPets\noutputs:\n  o: '{$steps.nope.outputs.x}'",
+    expected: [[codes.ARAZZO_RUNTIME_EXPRESSION_STEP_RESOLVED, "'{$steps.nope.outputs.x}'"]],
+  },
+  {
+    name: 'a step id that only starts like an existing one',
+    step: 'operationId: listPets\noutputs:\n  o: $steps.first-one.outputs.x',
+    expected: [[codes.ARAZZO_RUNTIME_EXPRESSION_STEP_RESOLVED, '$steps.first-one.outputs.x']],
+  },
+  {
+    name: 'text that mentions $steps without being an expression',
+    step: `description: $steps.nope.outputs.x
+operationId: listPets
+x-note: $steps.nope.outputs.x
+requestBody:
+  payload: see $steps.nope.outputs.x
+successCriteria:
+  - condition: $response.body#/a == '$steps.nope.outputs.x'
+outputs:
+  o: $steps.first.outputs.x#/y`,
+  },
+  {
+    name: 'a $steps expression in components, which belongs to no workflow',
+    step: `operationId: listPets
+parameters:
+  - reference: $components.parameters.page.size`,
+    rest: components,
+  },
+  {
+    name: 'an expression on a step that continues with something else than its outputs',
+    step: `operationId: listPets
+successCriteria:
+  - condition: $steps.first.typo.outputs.x == 1
+  - condition: $steps.first.outputs.x == 1 && $steps.first.out`,
+    expected: [[codes.ARAZZO_RUNTIME_EXPRESSION_STEP_RESOLVED, '$steps.first.typo.outputs.x == 1']],
+  },
+  {
+    name: 'the context of a Selector Object naming no step',
+    step: `operationId: listPets
+requestBody:
+  replacements:
+    - target: /a
+      value:
+        context: $steps.p1.outputs
+        selector: $.a
+        type: jsonpath
+outputs:
+  o:
+    context: $steps.p2.outputs.x
+    selector: $.a
+    type: jsonpath`,
+    expected: [
+      [codes.ARAZZO_RUNTIME_EXPRESSION_STEP_RESOLVED, '$steps.p1.outputs'],
+      [codes.ARAZZO_RUNTIME_EXPRESSION_STEP_RESOLVED, '$steps.p2.outputs.x'],
+    ],
+  },
+  {
+    name: 'a payload with literal text and property names that look like expressions',
+    step: `operationId: listPets
+requestBody:
+  payload:
+    $steps.nope.outputs.x: 1
+    'a {$steps.nope.outputs.x}': 2
+    pipeline: [$steps.count, $message.count, $sourceDescriptions.foo]
+    text: $steps.foo is a placeholder, as is {$steps.foo}`,
+  },
+];
+
+describe('arazzo-lint-references', function () {
+  // a service per document, as the documents share their URI and version
+  const validate = async (doc: TextDocument): Promise<Diagnostic[]> => {
+    const languageService = getLanguageService({
+      metadata: metadata(),
+      validationContext: {
+        semanticValidation: true,
+        semanticLinting: true,
+        referenceValidation: false,
+      },
+      performanceLogs: logPerformance,
+      logLevel,
+    });
+    try {
+      return await languageService.doValidation(doc);
+    } finally {
+      languageService.terminate();
+    }
+  };
+
+  const check = (testCase: Case) => {
+    it(`${testCase.expected ? 'reports' : 'accepts'} ${testCase.name}`, async function () {
+      const text = document(testCase.step, testCase);
+      const doc = TextDocument.create(documentUri, 'yaml', 0, text);
+      const diagnostics = await validate(doc);
+      const actual = diagnostics
+        .filter((diagnostic) => referenceCodes.includes(diagnostic.code as number))
+        .map((diagnostic) => [diagnostic.code, doc.getText(diagnostic.range)]);
+
+      assert.sameDeepMembers(actual, testCase.expected ?? []);
+    });
+  };
+
+  cases.forEach((testCase) => check(testCase));
+});

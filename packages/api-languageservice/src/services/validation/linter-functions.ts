@@ -34,6 +34,7 @@ import {
   getReferencedElementValue,
 } from '../../utils/utils.ts';
 import { FunctionItem } from '../../apidom-language-types.ts';
+import { arazzoLinterFunctions } from './arazzo-linter-functions.ts';
 
 const regexCache = new Map<string, RegExp>();
 
@@ -263,6 +264,7 @@ const isType = (element: Element, elementType: string): boolean => {
 };
 
 export const standardLinterfunctions: FunctionItem[] = [
+  ...arazzoLinterFunctions,
   {
     functionName: 'hasRequiredField',
     function: (element: Element, key: string): boolean => {
