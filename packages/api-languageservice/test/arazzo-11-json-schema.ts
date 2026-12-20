@@ -40,7 +40,7 @@ workflows:
             selector: $.name
             type: jsonpath
       - stepId: watch-pet
-        channelPath: $sourceDescriptions.petEvents.channels.petUpdated
+        channelPath: '{$sourceDescriptions.petEvents.url}#/channels/petUpdated'
         action: receive
         correlationId: $response.header.correlation-id
         dependsOn:
@@ -159,7 +159,7 @@ workflows:
   - workflowId: watch-pet-workflow
     steps:
       - stepId: watch-pet
-        channelPath: $sourceDescriptions.petEvents.channels.petUpdated
+        channelPath: '{$sourceDescriptions.petEvents.url}#/channels/petUpdated'
         successCriteria:
           - condition: $statusCode == 200
 `;

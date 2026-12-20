@@ -253,6 +253,28 @@ export const arazzoLinterFunctions: FunctionItem[] = [
     },
   },
   {
+    functionName: 'apilintArazzoSourceDescriptionPath',
+    function: (element: Element): boolean => {
+      // Validate that an operationPath or a channelPath identifies its source description document
+      // with a Runtime Expression embedded at its start (`{$sourceDescriptions.<name>.url}#/...`).
+      // A naked expression has no JSON Pointer to locate the operation or channel with, and what
+      // follows an embedded one only a run can check.
+      if (!element || !isString(element)) return true;
+      const value = toValue(element) as string;
+      if (value.length === 0) return true;
+      if (value.startsWith('$')) return false;
+      const expression = leadingExpression(value);
+      if (!expression?.startsWith(SOURCE_DESCRIPTIONS)) return false;
+      // the embedded expression has to give where the document is: its url, or an extension that
+      // may hold one. A name that is not declared is reported by another rule.
+      const reference = expression.slice(SOURCE_DESCRIPTIONS.length);
+      const name = findReferencedName(reference, namesOf(sourceDescriptionsOf(element), 'name'));
+      if (name === undefined) return true;
+      const sourceField = reference.slice(name.length + 1);
+      return sourceField === 'url' || sourceField.startsWith('x-');
+    },
+  },
+  {
     functionName: 'apilintArazzoStepSourceType',
     function: (element: Element, types: string[]): boolean => {
       // Whether the step targets a source description of one of the given declared types
