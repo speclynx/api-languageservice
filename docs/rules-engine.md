@@ -280,6 +280,10 @@ Supported casing styles are: `'camel'`, `'cobol'`, `'flat'`, `'kebab'`, `'macro'
 
 `apilintArazzoConditionRegexValid(element)` validates a Criterion `condition` is a syntactically valid regular expression, but only when the sibling `type` field is `'regex'` (or an Expression Type Object with `type: 'regex'`).
 
+The functions below resolve references, and live in `services/validation/arazzo-linter-functions.ts`. What cannot be told from the document passes, such as an expression in `components`, which belongs to no workflow.
+
+`apilintArazzoStepReferencesResolved(element)` validates that each `$steps.<stepId>.outputs.<name>` in a string names a step of the workflow the string is in. It finds the expressions of a string as a whole, embedded as `{$...}`, or as operands of a simple condition, and only where the specification has Runtime Expressions (`outputs`, `payload`, `condition`, ...), so text that mentions an expression is not reported. In the fields of any type of value (`payload`, `value`), what is not a complete expression is literal text, and property names always are. A string that is an expression as a whole is an ApiDOM element with the `runtime-expression` class, which the SpecLynx ApiDOM Arazzo namespace adds where the specification types a field as an expression, and in those fields when the whole string is one. Its rule is in `config/arazzo/string/`, on string elements rather than on the fields that hold them, which puts the diagnostic on the expression and not on the whole `outputs` or `payload`.
+
 ### Completion helpers
 
 Some functions in `linter-functions.ts` are completion helpers rather than validators:
@@ -330,6 +334,7 @@ config/
         allowed-fields-1-0.ts        # Version-split rule: Arazzo 1.0.x field list
         allowed-fields-1-1.ts        # Version-split rule: Arazzo 1.1+ field list (superset)
         ...
+    string/                          # Rules on the Runtime Expressions strings hold
     selector/                        # New in Arazzo 1.1 (no "required" rules - apidom only
       ...                            # recognizes the element once all fields are present)
   common/
