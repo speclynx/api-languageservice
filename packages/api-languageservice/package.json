@@ -222,7 +222,7 @@
     "postpack": "rimraf NOTICE LICENSES"
   },
   "dependencies": {
-    "@babel/runtime-corejs3": "^8.1.7",
+    "@babel/runtime-corejs3": "^8.1.8",
     "@speclynx/apidom-core": "^7.6.0",
     "@speclynx/apidom-datamodel": "^7.6.0",
     "@speclynx/apidom-json-path": "^7.6.0",
@@ -250,7 +250,7 @@
     "@speclynx/apidom-parser-adapter-yaml-1-2": "^7.6.0",
     "@speclynx/apidom-reference": "^7.6.0",
     "@speclynx/apidom-traverse": "^7.6.0",
-    "@swaggerexpert/arazzo-runtime-expression": "^3.4.0",
+    "@swaggerexpert/arazzo-runtime-expression": "^4.0.0",
     "@swaggerexpert/json-pointer": "^3.0.3",
     "@swaggerexpert/jsonpath": "^5.0.1",
     "openapi-path-templating": "^2.3.0",
