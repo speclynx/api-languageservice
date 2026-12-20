@@ -14,6 +14,7 @@ const referenceCodes = [
   codes.ARAZZO_RUNTIME_EXPRESSION_SOURCE_DESCRIPTION_RESOLVED,
   codes.ARAZZO_RUNTIME_EXPRESSION_MESSAGE_NOT_OPENAPI,
   codes.ARAZZO_REUSABLE_FIELD_REFERENCE_RESOLVED,
+  codes.ARAZZO_STEP_FIELD_REQUEST_BODY_NOT_WITH_WORKFLOW_ID,
 ] as number[];
 
 type Source = [name: string, type: string | undefined, url?: string];
@@ -262,6 +263,13 @@ onFailure:
       [codes.ARAZZO_REUSABLE_FIELD_REFERENCE_RESOLVED, '$components.successActions.done'],
       [codes.ARAZZO_REUSABLE_FIELD_REFERENCE_RESOLVED, '$components.parameters.page'],
     ],
+  },
+  // what a step targets
+  {
+    name: 'a requestBody in a step that targets a workflow',
+    step: 'workflowId: other\nrequestBody:\n  payload: a',
+    version: '1.0.1',
+    expected: [[codes.ARAZZO_STEP_FIELD_REQUEST_BODY_NOT_WITH_WORKFLOW_ID, 'requestBody']],
   },
 ];
 

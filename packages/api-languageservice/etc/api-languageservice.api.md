@@ -388,6 +388,8 @@ export enum ApilintCodes {
     // (undocumented)
     ARAZZO_STEP_FIELD_PARAMETERS_UNIQUE = 9050901,
     // (undocumented)
+    ARAZZO_STEP_FIELD_REQUEST_BODY_NOT_WITH_WORKFLOW_ID = 9050401,
+    // (undocumented)
     ARAZZO_STEP_FIELD_REQUEST_BODY_TYPE = 9050400,
     // (undocumented)
     ARAZZO_STEP_FIELD_STEP_ID_PATTERN = 9050102,
