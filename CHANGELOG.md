@@ -3,6 +3,29 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.1.0](https://github.com/speclynx/api-languageservice/compare/v3.0.9...v3.1.0) (2026-12-20)
+
+### Bug Fixes
+
+- **arazzo:** accept an object as the type of a criterion in 1.0 ([8ae7a9e](https://github.com/speclynx/api-languageservice/commit/8ae7a9e62cc9af85793d505f00317e6a4e232f82)), closes [OAI/Arazzo-Specification#336](https://github.com/OAI/Arazzo-Specification/issues/336)
+- give each diagnostic its own copy of the rule's data ([f4cb0e7](https://github.com/speclynx/api-languageservice/commit/f4cb0e7995fec3717d659d95205f2683f6fa3f1f))
+- **ls:** parse repaired text at the location of the document ([2280e77](https://github.com/speclynx/api-languageservice/commit/2280e770d7a9641ccbbc6234bf4a40da1f8f4df0))
+
+### Features
+
+- **arazzo:** look up operationId in parsed source descriptions ([a050e6e](https://github.com/speclynx/api-languageservice/commit/a050e6e1d3db461b8645061bf26ad07061c58ef5))
+- **arazzo:** report $message in a step that targets OpenAPI ([dc97826](https://github.com/speclynx/api-languageservice/commit/dc97826766021812444fa508d4c933b26f3fff28))
+- **arazzo:** report $sourceDescriptions that name no source ([3b0e2c6](https://github.com/speclynx/api-languageservice/commit/3b0e2c6f9372695cb4278b719279e24d8efa2e1b))
+- **arazzo:** report $steps expressions that name no step ([54954c3](https://github.com/speclynx/api-languageservice/commit/54954c3c46aba2834bd81e87df2ee2256a00f5e0))
+- **arazzo:** report action in a step that targets OpenAPI ([bc0cee0](https://github.com/speclynx/api-languageservice/commit/bc0cee0db0ec5fe1552c00f2d1f63043485f7635))
+- **arazzo:** report an action other than the AsyncAPI 3 operation's ([9e35d96](https://github.com/speclynx/api-languageservice/commit/9e35d9660867e56218d740fa320d8d6f0e99ee0d)), closes [OAI/Arazzo-Specification#692](https://github.com/OAI/Arazzo-Specification/issues/692)
+- **arazzo:** report conditions that are not valid JSONPath ([466f937](https://github.com/speclynx/api-languageservice/commit/466f9379d3e4b1116992d0a5fd55f7bd630c367e))
+- **arazzo:** report operationPath and channelPath with no source ([7f33b28](https://github.com/speclynx/api-languageservice/commit/7f33b2848c8c71baf511fd1dc77aa384d7ed6251))
+- **arazzo:** report requestBody in a step that targets a workflow ([ed85a4f](https://github.com/speclynx/api-languageservice/commit/ed85a4f1e9d7c79ba1567422eb5f5744b73d3698))
+- **arazzo:** report Reusable Object references that do not resolve ([325c8eb](https://github.com/speclynx/api-languageservice/commit/325c8ebeb2784ecc185d4d042b1b91091f4ae612))
+- **arazzo:** report unqualified operationId with several sources ([a6cc735](https://github.com/speclynx/api-languageservice/commit/a6cc7353094cce766ba064d28e9c0bb6b4ec55f1))
+- **arazzo:** require action in a step that targets AsyncAPI ([84b3de8](https://github.com/speclynx/api-languageservice/commit/84b3de89d5b621d66aca4f766f55f75c67bec054)), closes [OAI/Arazzo-Specification#692](https://github.com/OAI/Arazzo-Specification/issues/692)
+
 ## [3.0.9](https://github.com/speclynx/api-languageservice/compare/v3.0.8...v3.0.9) (2026-12-15)
 
 ### Bug Fixes
