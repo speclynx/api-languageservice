@@ -25,6 +25,7 @@ const referenceCodes = [
   codes.ARAZZO_STEP_FIELD_REQUEST_BODY_NOT_WITH_WORKFLOW_ID,
   codes.ARAZZO_STEP_FIELD_ACTION_ONLY_ASYNCAPI,
   codes.ARAZZO_STEP_FIELD_ACTION_REQUIRED_FOR_ASYNCAPI,
+  codes.ARAZZO_STEP_FIELD_ACTION_MATCHES_OPERATION,
   codes.ARAZZO_STEP_FIELD_OPERATION_PATH_SOURCE_DESCRIPTION,
   codes.ARAZZO_STEP_FIELD_CHANNEL_PATH_SOURCE_DESCRIPTION,
   codes.ARAZZO_STEP_FIELD_OPERATION_ID_QUALIFIED,
@@ -486,6 +487,12 @@ const sourceCases: Case[] = [
     sources: [events],
   },
   {
+    name: 'the opposite action of the AsyncAPI 3 operation',
+    step: 'operationId: placeOrder\naction: receive',
+    sources: [events],
+    expected: [[codes.ARAZZO_STEP_FIELD_ACTION_MATCHES_OPERATION, 'receive']],
+  },
+  {
     name: 'an operation an AsyncAPI 3 source does not have',
     step: 'operationId: dropOrder\naction: send',
     sources: [events],
@@ -596,6 +603,17 @@ describe('arazzo-lint-references', function () {
         process.chdir(workingDirectory);
         fs.rmSync(directory, { recursive: true });
       }
+    });
+
+    it('reports a different action as an error', async function () {
+      const text = document('operationId: placeOrder\naction: receive', { sources: [events] });
+      const doc = TextDocument.create(documentUri, 'yaml', 0, text);
+      const diagnostics = await languageService(true).doValidation(doc);
+      const diagnostic = diagnostics.find(
+        ({ code }) => code === codes.ARAZZO_STEP_FIELD_ACTION_MATCHES_OPERATION,
+      );
+
+      assert.strictEqual(diagnostic?.severity, DiagnosticSeverity.Error);
     });
   });
 });
