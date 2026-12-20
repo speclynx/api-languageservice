@@ -15,6 +15,7 @@ const referenceCodes = [
   codes.ARAZZO_RUNTIME_EXPRESSION_MESSAGE_NOT_OPENAPI,
   codes.ARAZZO_REUSABLE_FIELD_REFERENCE_RESOLVED,
   codes.ARAZZO_STEP_FIELD_REQUEST_BODY_NOT_WITH_WORKFLOW_ID,
+  codes.ARAZZO_STEP_FIELD_ACTION_ONLY_ASYNCAPI,
 ] as number[];
 
 type Source = [name: string, type: string | undefined, url?: string];
@@ -270,6 +271,11 @@ onFailure:
     step: 'workflowId: other\nrequestBody:\n  payload: a',
     version: '1.0.1',
     expected: [[codes.ARAZZO_STEP_FIELD_REQUEST_BODY_NOT_WITH_WORKFLOW_ID, 'requestBody']],
+  },
+  {
+    name: 'an action in a step that targets an OpenAPI operation',
+    step: 'operationId: $sourceDescriptions.petStore.listPets\naction: send',
+    expected: [[codes.ARAZZO_STEP_FIELD_ACTION_ONLY_ASYNCAPI, 'action']],
   },
 ];
 

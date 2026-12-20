@@ -42,6 +42,7 @@ import dependsOnSourceTypeConsistencyLint from './depends-on--source-type-consis
 import allowedFields10Lint from './allowed-fields-1-0.ts';
 import allowedFields11Lint from './allowed-fields-1-1.ts';
 import requestBodyNotWithWorkflowIdLint from './request-body--not-with-workflow-id.ts';
+import actionOnlyAsyncapiLint from './action--only-asyncapi.ts';
 
 const lints = [
   stepIdRequiredLint,
@@ -88,6 +89,7 @@ const lints = [
   allowedFields10Lint,
   allowedFields11Lint,
   requestBodyNotWithWorkflowIdLint,
+  actionOnlyAsyncapiLint,
 ];
 
 export default lints;

@@ -252,4 +252,13 @@ export const arazzoLinterFunctions: FunctionItem[] = [
       return field(field(components, tree.componentType), tree.componentName) !== undefined;
     },
   },
+  {
+    functionName: 'apilintArazzoStepSourceType',
+    function: (element: Element, types: string[]): boolean => {
+      // Whether the step targets a source description of one of the given declared types
+      const source = element && stepSourceDescription(element);
+      const type = source && stringField(source, 'type');
+      return type !== undefined && types.includes(type);
+    },
+  },
 ];
