@@ -53,6 +53,7 @@ import {
   error,
   info,
   getReferencedElementValue,
+  matchesTargetSpecs,
 } from '../../utils/utils.ts';
 import { createYamlAddChildEdit } from './add-child-edit.ts';
 import { standardLinterfunctionsMap } from './linter-functions.ts';
@@ -168,17 +169,7 @@ export class DefaultValidationService implements ValidationService {
   }
 
   private static matchesTargetSpecs(rule: LinterMeta, docNs: string, specVersion: string): boolean {
-    if (!rule.targetSpecs) return true;
-    return rule.targetSpecs.some((nsv) => {
-      if (!nsv.version || nsv.version === '') {
-        return nsv.namespace === docNs;
-      } else if (nsv.version.includes('x')) {
-        const prefix = nsv.version.split('x', 1)[0].trim();
-        return nsv.namespace === docNs && specVersion.startsWith(prefix);
-      } else {
-        return nsv.namespace === docNs && nsv.version === specVersion;
-      }
-    });
+    return matchesTargetSpecs(rule.targetSpecs, docNs, specVersion);
   }
 
   private getLintingRulesSemantic(

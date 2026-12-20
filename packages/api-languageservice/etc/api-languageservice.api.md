@@ -374,6 +374,8 @@ export enum ApilintCodes {
     // (undocumented)
     ARAZZO_STEP_FIELD_OPERATION_ID_QUALIFIED = 9050308,
     // (undocumented)
+    ARAZZO_STEP_FIELD_OPERATION_ID_RESOLVED = 9050310,
+    // (undocumented)
     ARAZZO_STEP_FIELD_OPERATION_ID_SOURCE_TYPE = 9050306,
     // (undocumented)
     ARAZZO_STEP_FIELD_OPERATION_ID_TYPE = 9050300,
@@ -2736,7 +2738,8 @@ declare namespace ArazzoTargetSpecs {
         Arazzo11X,
         Arazzo11,
         Arazzo1,
-        Arazzo
+        Arazzo,
+        AsyncAPI3
     }
 }
 
@@ -2787,6 +2790,12 @@ const AsyncAPI250: {
 
 // @public (undocumented)
 const AsyncAPI260: {
+    namespace: string;
+    version: string;
+}[];
+
+// @public (undocumented)
+const AsyncAPI3: {
     namespace: string;
     version: string;
 }[];

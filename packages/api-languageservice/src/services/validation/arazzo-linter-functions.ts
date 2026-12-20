@@ -1,17 +1,32 @@
-import { Element, MemberElement, includesClasses } from '@speclynx/apidom-datamodel';
+import {
+  Element,
+  MemberElement,
+  ParseResultElement,
+  includesClasses,
+} from '@speclynx/apidom-datamodel';
+import { type Path, traverse } from '@speclynx/apidom-traverse';
 import { toValue } from '@speclynx/apidom-core';
+import { evaluate, URIFragmentIdentifier } from '@speclynx/apidom-json-pointer';
 import { test as testJSONPath } from '@swaggerexpert/jsonpath';
 import {
   extract as extractRuntimeExpressions,
   parse as parseRuntimeExpression,
 } from '@swaggerexpert/arazzo-runtime-expression';
 
-import { isArray, isMember, isObject, isString } from '../../utils/utils.ts';
-import { FunctionItem } from '../../apidom-language-types.ts';
+import {
+  getReferencedElementValue,
+  isArray,
+  isMember,
+  isObject,
+  isString,
+  matchesTargetSpecs,
+} from '../../utils/utils.ts';
+import { FunctionItem, NamespaceVersion } from '../../apidom-language-types.ts';
 
 /**
- * Linter functions that resolve the references of an Arazzo document within the document. They
- * never guess: what cannot be told from the document passes.
+ * Linter functions that resolve the references of an Arazzo document: within the document, and
+ * into its source descriptions when these were parsed along with it. They never guess: what cannot
+ * be told from the document and the sources at hand passes.
  */
 
 const SOURCE_DESCRIPTIONS = '$sourceDescriptions.';
@@ -190,6 +205,153 @@ const stepSourceDescription = (step: Element): Element | undefined => {
   return sources.length === 1 ? sources[0] : undefined;
 };
 
+interface SourceOperations {
+  /** The ids of the operations of the source. */
+  operationIds: Set<string>;
+  /** Whether the source may hold operations that were not read, behind references. */
+  incomplete: boolean;
+}
+
+const sourceOperationsCache = new WeakMap<Element, SourceOperations>();
+
+/** The elements that are, or hold, operations. */
+const OPERATION_HOLDERS = ['pathItem', 'channelItem', 'callback', 'operation', 'operationTrait'];
+
+/** The element of the document a local reference leads to. */
+const localTarget = (document: Element, $ref: string): Element | undefined => {
+  if (!$ref.startsWith('#')) return undefined;
+  try {
+    return evaluate<Element>(document, URIFragmentIdentifier.fromURIReference($ref));
+  } catch {
+    return undefined;
+  }
+};
+
+/** Whether a reference leads to an element of the document that is read as what it is. */
+const isReadReference = (document: Element, $ref: string): boolean => {
+  const target = localTarget(document, $ref);
+  return (
+    target !== undefined &&
+    (OPERATION_HOLDERS.includes(target.element) ||
+      OPERATION_HOLDERS.includes(getReferencedElementValue(target)))
+  );
+};
+
+/** The document of a source description parsed along with the Arazzo document, without errors. */
+const sourceDocument = (source: Element): Element | undefined => {
+  const parseResult = source.meta.get('parseResult') as ParseResultElement | undefined;
+  if (!parseResult || parseResult.element !== 'parseResult') return undefined;
+  const children = [...parseResult] as Element[];
+  if (
+    children.some((child) => child.element === 'annotation' && includesClasses(child, ['error']))
+  ) {
+    return undefined;
+  }
+  return children.find((child) => includesClasses(child, ['result']));
+};
+
+/**
+ * The operations of a source document, read where its ApiDOM namespace recognizes them: OpenAPI 2,
+ * 3.0 and 3.1, and AsyncAPI 2, whose operations may take their ids from traits. Undefined for a
+ * document of another kind.
+ */
+const readOperations = (document: Element): SourceOperations | undefined => {
+  let recognized = false;
+  let incomplete = false;
+  const operationIds = new Set<string>();
+  const recognize = () => {
+    recognized = true;
+  };
+  const addOperationId = (operation: Element | undefined) => {
+    const operationId = stringField(operation, 'operationId');
+    if (operationId !== undefined) operationIds.add(operationId);
+  };
+  // the operationId of an operation, or of a trait it applies (AsyncAPI 2), which may override it:
+  // either may be the id, and a trait that no operation applies gives none
+  const addOperationIds = ({ node }: Path<Element>) => {
+    addOperationId(node);
+    items(field(node, 'traits')).forEach((trait) => {
+      const $ref = stringField(trait, '$ref');
+      const applied = $ref === undefined ? trait : localTarget(document, $ref);
+      if (applied === undefined) incomplete = true;
+      addOperationId(applied);
+    });
+  };
+  const checkReference = ({ node }: Path<Element>) => {
+    const $ref = stringField(node, '$ref');
+    if ($ref !== undefined && !isReadReference(document, $ref)) incomplete = true;
+  };
+  traverse(document, {
+    SwaggerElement: recognize,
+    OpenApi3_0Element: recognize,
+    OpenApi3_1Element: recognize,
+    AsyncApi2Element: recognize,
+    OperationElement: addOperationIds,
+    PathItemElement: checkReference,
+    ChannelItemElement: checkReference,
+    ReferenceElement(path: Path<Element>) {
+      if (OPERATION_HOLDERS.includes(getReferencedElementValue(path.node))) checkReference(path);
+    },
+  });
+  return recognized ? { operationIds, incomplete } : undefined;
+};
+
+/** The operations of a source description; undefined when it was not parsed, or not cleanly. */
+const sourceOperations = (source: Element): SourceOperations | undefined => {
+  const document = sourceDocument(source);
+  if (!document) return undefined;
+  const cached = sourceOperationsCache.get(document);
+  if (cached) return cached;
+  const operations = readOperations(document);
+  if (operations) sourceOperationsCache.set(document, operations);
+  return operations;
+};
+
+/** The fields that give the specification of a document, with the namespace it belongs to. */
+const SPECIFICATION_FIELDS: [field: string, namespace: string][] = [
+  ['openapi', 'openapi'],
+  ['swagger', 'openapi'],
+  ['asyncapi', 'asyncapi'],
+  ['arazzo', 'arazzo'],
+];
+
+/** The specification and version of a source document, as its first field says. */
+const sourceSpec = (document: Element): NamespaceVersion | undefined => {
+  for (const [specificationField, namespace] of SPECIFICATION_FIELDS) {
+    const version = stringField(document, specificationField);
+    if (version !== undefined) return { namespace, version };
+  }
+  return undefined;
+};
+
+/**
+ * The `operations` of an AsyncAPI 3 source description. AsyncAPI 3 has no ApiDOM namespace, so it
+ * is parsed as a generic object, and the id of an operation is its key in that map.
+ */
+const asyncAPI3Operations = (source: Element): Element | undefined =>
+  field(sourceDocument(source), 'operations');
+
+/** An operation id without the source description that qualifies it. */
+const unqualifiedOperationId = (operationId: string, source: Element): string => {
+  const expression = leadingExpression(operationId);
+  return expression?.startsWith(SOURCE_DESCRIPTIONS)
+    ? expression.slice(`${SOURCE_DESCRIPTIONS}${stringField(source, 'name')}.`.length)
+    : operationId;
+};
+
+/** The operation an `operationId` names, without its qualifier, with the source it belongs to. */
+const stepOperation = (element: Element): { operationId: string; source: Element } | undefined => {
+  if (!element || !isString(element)) return undefined;
+  const value = toValue(element) as string;
+  const step = closest(element, 'step');
+  const source = step && stepSourceDescription(step);
+  if (value.length === 0 || !source || isArazzoSource(source)) return undefined;
+  // an expression other than `$sourceDescriptions` is only resolved in a run
+  const expression = leadingExpression(value);
+  if (expression !== undefined && !expression.startsWith(SOURCE_DESCRIPTIONS)) return undefined;
+  return { operationId: unqualifiedOperationId(value, source), source };
+};
+
 /** The component type that the Reusable Objects of a list have to reference. */
 const COMPONENT_TYPES: Record<string, string> = {
   parameters: 'parameters',
@@ -314,6 +476,40 @@ export const arazzoLinterFunctions: FunctionItem[] = [
       // a Runtime Expression embedded in the condition is replaced before it is evaluated
       if (value.includes('{$')) return true;
       return testJSONPath(value);
+    },
+  },
+  {
+    functionName: 'apilintArazzoOperationIdResolved',
+    function: (element: Element): boolean => {
+      // Validate that an operationId names an operation of its source description, when that was
+      // parsed along with the document (`parseContext.arazzo.sourceDescriptionsResolution`)
+      const target = stepOperation(element);
+      const operations = target && sourceOperations(target.source);
+      if (!target || !operations || operations.incomplete) return true;
+      return operations.operationIds.has(target.operationId);
+    },
+  },
+  {
+    functionName: 'apilintArazzoStepSourceSpec',
+    function: (element: Element, specs: NamespaceVersion[]): boolean => {
+      // Whether the step targets a source description parsed as a document of one of the given
+      // specifications, given as `targetSpecs` are
+      const source = element && stepSourceDescription(element);
+      const document = source && sourceDocument(source);
+      const spec = document && sourceSpec(document);
+      return spec !== undefined && matchesTargetSpecs(specs, spec.namespace, spec.version);
+    },
+  },
+  {
+    functionName: 'apilintArazzoOperationIdResolvedAsyncAPI3',
+    function: (element: Element): boolean => {
+      // Validate that an operationId names an operation of its AsyncAPI 3 source description. An
+      // `operations` that is not a map, such as a reference, is not read.
+      const target = stepOperation(element);
+      if (!target) return true;
+      const operations = asyncAPI3Operations(target.source);
+      if (operations !== undefined && !isObject(operations)) return true;
+      return field(operations, target.operationId) !== undefined;
     },
   },
 ];

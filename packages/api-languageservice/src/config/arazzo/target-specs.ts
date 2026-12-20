@@ -48,3 +48,12 @@ export const Arazzo1 = [...Arazzo10, ...Arazzo11];
  * @public
  */
 export const Arazzo = [...Arazzo1];
+
+/**
+ * @public
+ */
+// Not a target of the Arazzo document, so not part of `Arazzo`: the specification of the documents
+// an Arazzo source description may hold, for the conditions of rules that apply to the steps
+// targeting such a source (`apilintArazzoStepSourceSpec`). The language service does not lint
+// AsyncAPI 3 documents themselves.
+export const AsyncAPI3 = [{ namespace: 'asyncapi', version: '3.x' }];
