@@ -288,6 +288,8 @@ The functions below resolve references, and live in `services/validation/arazzo-
 
 `apilintArazzoSourceDescriptionPath(element)` validates that an `operationPath` or a `channelPath` identifies its source description document with a `$sourceDescriptions` Runtime Expression, embedded at the start of the string (`{$sourceDescriptions.<name>.url}#/...`), as the specification defines the field as a source description reference combined with a JSON Pointer. A naked expression (`$sourceDescriptions.<name>.<reference>`), which an example of the 1.1.0 specification uses (OAI/Arazzo-Specification#657), has no JSON Pointer and is reported. The embedded expression has to give where the document is: the `url` of the source description, or one of its extensions, which may hold a location. What follows it is only known in a run, so it is not checked.
 
+`apilintArazzoOperationIdQualified(element)` validates that an `operationId` names its source description when more than one declares a `type` other than `arazzo`.
+
 `apilintArazzoStepSourceType(element, types[])` is meant for `conditions`: it tells whether a step object targets a source description of one of the given types.
 
 ### Completion helpers

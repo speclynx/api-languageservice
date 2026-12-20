@@ -370,6 +370,8 @@ export enum ApilintCodes {
     // (undocumented)
     ARAZZO_STEP_FIELD_OPERATION_ID_MUTUALLY_EXCLUSIVE = 9051000,
     // (undocumented)
+    ARAZZO_STEP_FIELD_OPERATION_ID_QUALIFIED = 9050308,
+    // (undocumented)
     ARAZZO_STEP_FIELD_OPERATION_ID_SOURCE_TYPE = 9050306,
     // (undocumented)
     ARAZZO_STEP_FIELD_OPERATION_ID_TYPE = 9050300,
