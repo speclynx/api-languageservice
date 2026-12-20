@@ -512,4 +512,22 @@ export const arazzoLinterFunctions: FunctionItem[] = [
       return field(operations, target.operationId) !== undefined;
     },
   },
+  {
+    functionName: 'apilintArazzoActionMatchesOperation',
+    function: (element: Element): boolean => {
+      // Validate that a step's `action` is the one of the AsyncAPI 3 operation it names. AsyncAPI 2
+      // has publish and subscribe operations instead, so only AsyncAPI 3 can be compared.
+      if (!element || !isString(element)) return true;
+      const step = closest(element, 'step');
+      const source = step && stepSourceDescription(step);
+      const operationId = stringField(step, 'operationId');
+      if (!source || operationId === undefined) return true;
+      const operation = field(
+        asyncAPI3Operations(source),
+        unqualifiedOperationId(operationId, source),
+      );
+      const action = stringField(operation, 'action');
+      return action === undefined || action === toValue(element);
+    },
+  },
 ];

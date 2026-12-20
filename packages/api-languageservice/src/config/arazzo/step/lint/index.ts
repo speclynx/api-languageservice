@@ -50,6 +50,7 @@ import channelPathSourceDescriptionLint from './channel-path--source-description
 import operationIdQualifiedLint from './operation-id--qualified.ts';
 import operationIdResolvedLint from './operation-id--resolved.ts';
 import operationIdResolvedAsyncapi3Lint from './operation-id--resolved-asyncapi-3.ts';
+import actionMatchesOperationLint from './action--matches-operation.ts';
 
 const lints = [
   stepIdRequiredLint,
@@ -104,6 +105,7 @@ const lints = [
   operationIdQualifiedLint,
   operationIdResolvedLint,
   operationIdResolvedAsyncapi3Lint,
+  actionMatchesOperationLint,
 ];
 
 export default lints;
