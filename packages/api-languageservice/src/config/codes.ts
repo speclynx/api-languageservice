@@ -1365,6 +1365,7 @@ enum ApilintCodes {
   ARAZZO_CRITERION_FIELD_CONTEXT_REQUIRED_WHEN_TYPE = 9100400,
   ARAZZO_CRITERION_FIELD_CONTEXT_RUNTIME_EXPRESSION = 9100201,
   ARAZZO_CRITERION_FIELD_CONDITION_REGEX_VALID = 9100102,
+  ARAZZO_CRITERION_FIELD_CONDITION_JSONPATH_VALID = 9100103,
 
   // Expression Type Object (renamed from Criterion Expression Type Object in Arazzo 1.1;
   // shared by Criterion, Selector, and Payload Replacement Objects)

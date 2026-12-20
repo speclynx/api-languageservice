@@ -6,6 +6,7 @@ import contextRuntimeExpressionLint from './context--runtime-expression.ts';
 import typeEqualsLint from './type--equals.ts';
 import contextRequiredWhenTypeLint from './context--required-when-type.ts';
 import allowedFieldsLint from './allowed-fields.ts';
+import conditionJSONPathValidLint from './condition--jsonpath-valid.ts';
 
 const lints = [
   conditionRequiredLint,
@@ -16,6 +17,7 @@ const lints = [
   typeEqualsLint,
   contextRequiredWhenTypeLint,
   allowedFieldsLint,
+  conditionJSONPathValidLint,
 ];
 
 export default lints;
