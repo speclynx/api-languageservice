@@ -155,6 +155,31 @@ const sourceDescriptionOf = (element: Element, reference: string): Element | und
     : sources.find((source) => stringField(source, 'name') === name);
 };
 
+const isArazzoSource = (source: Element): boolean => stringField(source, 'type') === 'arazzo';
+
+/** The Runtime Expression a string starts with: the whole string, or one embedded as `{$...}`. */
+const leadingExpression = (value: string): string | undefined => {
+  if (value.startsWith('$')) return value;
+  const [first] = extractRuntimeExpressions(value, { strict: false });
+  return first !== undefined && value.startsWith(`{${first}}`) ? first : undefined;
+};
+
+/** The source description a step's operation or channel belongs to, when the step tells. */
+const stepSourceDescription = (step: Element): Element | undefined => {
+  const operationId = stringField(step, 'operationId');
+  const target =
+    operationId ?? stringField(step, 'operationPath') ?? stringField(step, 'channelPath');
+  if (target === undefined || stringField(step, 'workflowId') !== undefined) return undefined;
+
+  const expression = leadingExpression(target);
+  if (expression?.startsWith(SOURCE_DESCRIPTIONS)) {
+    return sourceDescriptionOf(step, expression.slice(SOURCE_DESCRIPTIONS.length));
+  }
+  if (operationId === undefined) return undefined;
+  const sources = sourceDescriptionsOf(step).filter((source) => !isArazzoSource(source));
+  return sources.length === 1 ? sources[0] : undefined;
+};
+
 export const arazzoLinterFunctions: FunctionItem[] = [
   {
     functionName: 'apilintArazzoStepReferencesResolved',
@@ -184,6 +209,17 @@ export const arazzoLinterFunctions: FunctionItem[] = [
       return expressionReferences(element, SOURCE_DESCRIPTIONS)
         .filter((reference) => reference.length > 0)
         .every((reference) => sourceDescriptionOf(element, reference) !== undefined);
+    },
+  },
+  {
+    functionName: 'apilintArazzoMessageExpressionAllowed',
+    function: (element: Element): boolean => {
+      // Validate that `$message` is not used in a step that targets an OpenAPI operation
+      if (!element || !isString(element)) return true;
+      if (expressionReferences(element, '$message.').length === 0) return true;
+      const step = closest(element, 'step');
+      const source = step && stepSourceDescription(step);
+      return !source || stringField(source, 'type') !== 'openapi';
     },
   },
 ];
