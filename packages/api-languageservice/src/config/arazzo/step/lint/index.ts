@@ -45,6 +45,8 @@ import requestBodyNotWithWorkflowIdLint from './request-body--not-with-workflow-
 import actionOnlyAsyncapiLint from './action--only-asyncapi.ts';
 import actionRequiredForAsyncapiLint from './action--required-for-asyncapi.ts';
 import actionRequiredForChannelPathLint from './action--required-for-channel-path.ts';
+import operationPathSourceDescriptionLint from './operation-path--source-description.ts';
+import channelPathSourceDescriptionLint from './channel-path--source-description.ts';
 
 const lints = [
   stepIdRequiredLint,
@@ -94,6 +96,8 @@ const lints = [
   actionOnlyAsyncapiLint,
   actionRequiredForAsyncapiLint,
   actionRequiredForChannelPathLint,
+  operationPathSourceDescriptionLint,
+  channelPathSourceDescriptionLint,
 ];
 
 export default lints;

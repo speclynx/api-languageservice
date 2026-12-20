@@ -58,7 +58,7 @@ describe('test-arazzo-linting-step-arazzo-11', function () {
       specTemplate(
         [
           '      - stepId: watch-pet',
-          '        channelPath: $sourceDescriptions.petEvents.channels.petUpdated',
+          '        channelPath: "{$sourceDescriptions.petEvents.url}#/channels/petUpdated"',
           '        action: receive',
           '        correlationId: $response.header.correlation-id',
           '        timeout: 5000',
@@ -123,7 +123,7 @@ describe('test-arazzo-linting-step-arazzo-11', function () {
         [
           '      - stepId: watch-pet',
           '        operationId: $sourceDescriptions.petStore.getPetById',
-          '        channelPath: $sourceDescriptions.petEvents.channels.petUpdated',
+          '        channelPath: "{$sourceDescriptions.petEvents.url}#/channels/petUpdated"',
           '        action: receive',
           '        successCriteria:',
           '          - condition: $statusCode == 200',
@@ -187,7 +187,7 @@ describe('test-arazzo-linting-step-arazzo-11', function () {
       specTemplate(
         [
           '      - stepId: watch-pet',
-          '        channelPath: $sourceDescriptions.petEvents.channels.petUpdated',
+          '        channelPath: "{$sourceDescriptions.petEvents.url}#/channels/petUpdated"',
           '        action: subscribe',
           '        successCriteria:',
           '          - condition: $statusCode == 200',
@@ -219,7 +219,7 @@ describe('test-arazzo-linting-step-arazzo-11', function () {
       specTemplate(
         [
           '      - stepId: publish-pet',
-          '        channelPath: $sourceDescriptions.petEvents.channels.petUpdated',
+          '        channelPath: "{$sourceDescriptions.petEvents.url}#/channels/petUpdated"',
           '        action: send',
           '        correlationId: $response.header.correlation-id',
           '        successCriteria:',
@@ -324,7 +324,7 @@ describe('test-arazzo-linting-step-arazzo-11', function () {
       specTemplate(
         [
           '      - stepId: watch-pet',
-          '        channelPath: $sourceDescriptions.petEvents.channels.petUpdated',
+          '        channelPath: "{$sourceDescriptions.petEvents.url}#/channels/petUpdated"',
           '        correlationId: $response.header.correlation-id',
           '        successCriteria:',
           '          - condition: $statusCode == 200',

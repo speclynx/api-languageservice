@@ -17,6 +17,8 @@ const referenceCodes = [
   codes.ARAZZO_STEP_FIELD_REQUEST_BODY_NOT_WITH_WORKFLOW_ID,
   codes.ARAZZO_STEP_FIELD_ACTION_ONLY_ASYNCAPI,
   codes.ARAZZO_STEP_FIELD_ACTION_REQUIRED_FOR_ASYNCAPI,
+  codes.ARAZZO_STEP_FIELD_OPERATION_PATH_SOURCE_DESCRIPTION,
+  codes.ARAZZO_STEP_FIELD_CHANNEL_PATH_SOURCE_DESCRIPTION,
 ] as number[];
 
 type Source = [name: string, type: string | undefined, url?: string];
@@ -295,6 +297,53 @@ onFailure:
     name: 'no action in a step that targets an OpenAPI operation, beside an AsyncAPI source',
     step: 'operationId: $sourceDescriptions.petStore.listPets',
     sources: [petStore, events],
+  },
+  {
+    name: 'an operationPath and a channelPath without a source description',
+    step: 'operationPath: /pets\nchannelPath: orders\naction: send',
+    expected: [
+      [codes.ARAZZO_STEP_FIELD_OPERATION_PATH_SOURCE_DESCRIPTION, '/pets'],
+      [codes.ARAZZO_STEP_FIELD_CHANNEL_PATH_SOURCE_DESCRIPTION, 'orders'],
+    ],
+  },
+  {
+    name: 'an embedded expression that does not give where the source description document is',
+    step: `operationPath: '{$sourceDescriptions.petStore.name}#/paths/~1pets/get'
+channelPath: '{$sourceDescriptions.petStore.listPets}'`,
+    expected: [
+      [
+        codes.ARAZZO_STEP_FIELD_OPERATION_PATH_SOURCE_DESCRIPTION,
+        `'{$sourceDescriptions.petStore.name}#/paths/~1pets/get'`,
+      ],
+      [
+        codes.ARAZZO_STEP_FIELD_CHANNEL_PATH_SOURCE_DESCRIPTION,
+        `'{$sourceDescriptions.petStore.listPets}'`,
+      ],
+    ],
+  },
+  {
+    name: 'an embedded extension of the source description, which may hold where it is',
+    step: `operationPath: '{$sourceDescriptions.petStore.x-mirror}#/paths/~1pets/get'`,
+  },
+  {
+    name: 'a naked operationPath expression, which has no JSON Pointer',
+    step: 'operationPath: $sourceDescriptions.petStore.listPets',
+    expected: [
+      [
+        codes.ARAZZO_STEP_FIELD_OPERATION_PATH_SOURCE_DESCRIPTION,
+        '$sourceDescriptions.petStore.listPets',
+      ],
+    ],
+  },
+  {
+    name: 'a naked operationPath expression followed by a JSON Pointer',
+    step: 'operationPath: $sourceDescriptions.petStore#/paths/~1pets/get',
+    expected: [
+      [
+        codes.ARAZZO_STEP_FIELD_OPERATION_PATH_SOURCE_DESCRIPTION,
+        '$sourceDescriptions.petStore#/paths/~1pets/get',
+      ],
+    ],
   },
 ];
 

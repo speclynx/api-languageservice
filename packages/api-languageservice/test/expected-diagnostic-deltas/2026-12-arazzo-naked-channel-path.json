@@ -1,0 +1,26 @@
+{
+  "reason": "A naked '$sourceDescriptions' expression in a channelPath has no JSON Pointer, which the specification defines the field with (OAI/Arazzo-Specification#657); the fixture now embeds the url of its source description",
+  "fixtures": {
+    "merge base's version of json-schema-validators/arazzo-1-1-valid.yaml": {
+      "added": [
+        {
+          "range": {
+            "start": {
+              "line": 26,
+              "character": 21
+            },
+            "end": {
+              "line": 26,
+              "character": 70
+            }
+          },
+          "message": "channelPath must identify its source description document with a '$sourceDescriptions' Runtime Expression, such as '{$sourceDescriptions.<name>.url}'",
+          "severity": 1,
+          "code": 9051102,
+          "source": "apilint",
+          "data": {}
+        }
+      ]
+    }
+  }
+}

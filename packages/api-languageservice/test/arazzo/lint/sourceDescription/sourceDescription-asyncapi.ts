@@ -45,7 +45,7 @@ workflows:
   - workflowId: get-pet-workflow
     steps:
       - stepId: watch-pet
-        channelPath: $sourceDescriptions.petEvents.channels.petUpdated
+        channelPath: '{$sourceDescriptions.petEvents.url}#/channels/petUpdated'
         action: receive
         successCriteria:
           - condition: $statusCode == 200
