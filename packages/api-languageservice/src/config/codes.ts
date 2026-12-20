@@ -1390,6 +1390,7 @@ enum ApilintCodes {
   ARAZZO_REUSABLE = 9140000,
   ARAZZO_REUSABLE_FIELD_REFERENCE_REQUIRED = 9140100,
   ARAZZO_REUSABLE_FIELD_REFERENCE_TYPE = 9140101,
+  ARAZZO_REUSABLE_FIELD_REFERENCE_RESOLVED = 9140102,
 
   // Selector Object (introduced in Arazzo 1.1)
   // `context`, `selector` and `type` have no "required" codes: apidom only disambiguates an

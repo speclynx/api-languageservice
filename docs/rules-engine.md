@@ -284,6 +284,8 @@ The functions below resolve references, and live in `services/validation/arazzo-
 
 `apilintArazzoStepReferencesResolved(element)` validates that each `$steps.<stepId>.outputs.<name>` in a string names a step of the workflow the string is in. `apilintArazzoSourceDescriptionReferencesResolved(element)` validates that each `$sourceDescriptions.<name>` names a declared source description, and `apilintArazzoMessageExpressionAllowed(element)` that `$message` is not used in a step that targets an OpenAPI operation. All three find the expressions of a string as a whole, embedded as `{$...}`, or as operands of a simple condition, and only where the specification has Runtime Expressions (`outputs`, `payload`, `condition`, ...), so text that mentions an expression is not reported. In the fields of any type of value (`payload`, `value`), what is not a complete expression is literal text, and property names always are. A string that is an expression as a whole is an ApiDOM element with the `runtime-expression` class, which the SpecLynx ApiDOM Arazzo namespace adds where the specification types a field as an expression, and in those fields when the whole string is one. Their rules are in `config/arazzo/string/`, on string elements rather than on the fields that hold them, which puts the diagnostic on the expression and not on the whole `outputs` or `payload`.
 
+`apilintArazzoComponentReferenceResolved(element)` validates that a Reusable Object's `reference` resolves to an entry of `components`, of the kind that the list it is in takes.
+
 ### Completion helpers
 
 Some functions in `linter-functions.ts` are completion helpers rather than validators:
