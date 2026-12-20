@@ -1,0 +1,47 @@
+{
+  "reason": "A '$sourceDescriptions' expression that names no declared source description is reported",
+  "fixtures": {
+    "arazzo/comprehensive/arazzo-invalid.yaml": {
+      "added": [
+        {
+          "range": {
+            "start": {
+              "line": 19,
+              "character": 21
+            },
+            "end": {
+              "line": 19,
+              "character": 59
+            }
+          },
+          "message": "'$sourceDescriptions' expression must name a declared source description",
+          "severity": 1,
+          "code": 9160200,
+          "source": "apilint",
+          "data": {}
+        }
+      ]
+    },
+    "arazzo/sourceDescription/ARAZZO_SOURCE_DESCRIPTION_FIELD_NAME_REQUIRED/arazzo-invalid.yaml": {
+      "added": [
+        {
+          "range": {
+            "start": {
+              "line": 16,
+              "character": 21
+            },
+            "end": {
+              "line": 16,
+              "character": 60
+            }
+          },
+          "message": "'$sourceDescriptions' expression must name a declared source description",
+          "severity": 1,
+          "code": 9160200,
+          "source": "apilint",
+          "data": {}
+        }
+      ]
+    }
+  }
+}

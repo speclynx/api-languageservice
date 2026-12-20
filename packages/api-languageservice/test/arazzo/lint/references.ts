@@ -9,7 +9,10 @@ import { logPerformance, logLevel } from '../../test-utils.ts';
 
 const documentUri = 'file:///references.arazzo.yaml';
 
-const referenceCodes = [codes.ARAZZO_RUNTIME_EXPRESSION_STEP_RESOLVED] as number[];
+const referenceCodes = [
+  codes.ARAZZO_RUNTIME_EXPRESSION_STEP_RESOLVED,
+  codes.ARAZZO_RUNTIME_EXPRESSION_SOURCE_DESCRIPTION_RESOLVED,
+] as number[];
 
 type Source = [name: string, type: string | undefined, url?: string];
 
@@ -166,6 +169,37 @@ requestBody:
     'a {$steps.nope.outputs.x}': 2
     pipeline: [$steps.count, $message.count, $sourceDescriptions.foo]
     text: $steps.foo is a placeholder, as is {$steps.foo}`,
+  },
+  // $sourceDescriptions
+  {
+    name: 'references to undeclared source descriptions',
+    step: `workflowId: $sourceDescriptions.nope.flow
+dependsOn:
+  - $sourceDescriptions.gone.flow.steps.s
+onSuccess:
+  - name: go
+    type: goto
+    workflowId: $sourceDescriptions.lost.flow`,
+    expected: [
+      '$sourceDescriptions.nope.flow',
+      '$sourceDescriptions.gone.flow.steps.s',
+      '$sourceDescriptions.lost.flow',
+    ].map((text) => [codes.ARAZZO_RUNTIME_EXPRESSION_SOURCE_DESCRIPTION_RESOLVED, text]),
+  },
+  {
+    name: 'an operationPath into an undeclared source description',
+    step: `operationPath: '{$sourceDescriptions.petstore.url}#/paths/~1pets/get'`,
+    expected: [
+      [
+        codes.ARAZZO_RUNTIME_EXPRESSION_SOURCE_DESCRIPTION_RESOLVED,
+        `'{$sourceDescriptions.petstore.url}#/paths/~1pets/get'`,
+      ],
+    ],
+  },
+  {
+    name: 'a source description whose name has a dot',
+    step: 'operationId: $sourceDescriptions.pet.store.listPets',
+    sources: [['pet.store', 'openapi', './openapi.yaml']],
   },
 ];
 
