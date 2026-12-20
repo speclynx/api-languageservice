@@ -12,6 +12,7 @@ const documentUri = 'file:///references.arazzo.yaml';
 const referenceCodes = [
   codes.ARAZZO_RUNTIME_EXPRESSION_STEP_RESOLVED,
   codes.ARAZZO_RUNTIME_EXPRESSION_SOURCE_DESCRIPTION_RESOLVED,
+  codes.ARAZZO_RUNTIME_EXPRESSION_MESSAGE_NOT_OPENAPI,
 ] as number[];
 
 type Source = [name: string, type: string | undefined, url?: string];
@@ -200,6 +201,24 @@ onSuccess:
     name: 'a source description whose name has a dot',
     step: 'operationId: $sourceDescriptions.pet.store.listPets',
     sources: [['pet.store', 'openapi', './openapi.yaml']],
+  },
+  // $message
+  {
+    name: '$message in a step that targets an OpenAPI operation',
+    step: `operationId: listPets
+successCriteria:
+  - condition: $message.payload#/a == 1
+outputs:
+  o: $message.payload#/a`,
+    expected: [
+      [codes.ARAZZO_RUNTIME_EXPRESSION_MESSAGE_NOT_OPENAPI, '$message.payload#/a == 1'],
+      [codes.ARAZZO_RUNTIME_EXPRESSION_MESSAGE_NOT_OPENAPI, '$message.payload#/a'],
+    ],
+  },
+  {
+    name: '$message where the type of the source description is not declared',
+    step: 'operationId: listPets\noutputs:\n  o: $message.payload#/a',
+    sources: [['petStore', undefined, './openapi.yaml']],
   },
 ];
 
