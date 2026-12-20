@@ -41,6 +41,7 @@ import workflowIdSourceTypeConsistencyLint from './workflow-id--source-type-cons
 import dependsOnSourceTypeConsistencyLint from './depends-on--source-type-consistency.ts';
 import allowedFields10Lint from './allowed-fields-1-0.ts';
 import allowedFields11Lint from './allowed-fields-1-1.ts';
+import requestBodyNotWithWorkflowIdLint from './request-body--not-with-workflow-id.ts';
 
 const lints = [
   stepIdRequiredLint,
@@ -86,6 +87,7 @@ const lints = [
   dependsOnSourceTypeConsistencyLint,
   allowedFields10Lint,
   allowedFields11Lint,
+  requestBodyNotWithWorkflowIdLint,
 ];
 
 export default lints;
