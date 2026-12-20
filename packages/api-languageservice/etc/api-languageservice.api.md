@@ -258,6 +258,8 @@ export enum ApilintCodes {
     // (undocumented)
     ARAZZO_REUSABLE_FIELD_REFERENCE_REQUIRED = 9140100,
     // (undocumented)
+    ARAZZO_REUSABLE_FIELD_REFERENCE_RESOLVED = 9140102,
+    // (undocumented)
     ARAZZO_REUSABLE_FIELD_REFERENCE_TYPE = 9140101,
     // (undocumented)
     ARAZZO_RUNTIME_EXPRESSION = 9160000,

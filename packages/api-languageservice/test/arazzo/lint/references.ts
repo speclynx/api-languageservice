@@ -13,6 +13,7 @@ const referenceCodes = [
   codes.ARAZZO_RUNTIME_EXPRESSION_STEP_RESOLVED,
   codes.ARAZZO_RUNTIME_EXPRESSION_SOURCE_DESCRIPTION_RESOLVED,
   codes.ARAZZO_RUNTIME_EXPRESSION_MESSAGE_NOT_OPENAPI,
+  codes.ARAZZO_REUSABLE_FIELD_REFERENCE_RESOLVED,
 ] as number[];
 
 type Source = [name: string, type: string | undefined, url?: string];
@@ -219,6 +220,48 @@ outputs:
     name: '$message where the type of the source description is not declared',
     step: 'operationId: listPets\noutputs:\n  o: $message.payload#/a',
     sources: [['petStore', undefined, './openapi.yaml']],
+  },
+  // Reusable Object
+  {
+    name: 'a reference to a missing component',
+    step: `operationId: listPets
+parameters:
+  - reference: $components.parameters.nope
+  - reference: $inputs.nope`,
+    rest: components,
+    expected: [
+      [codes.ARAZZO_REUSABLE_FIELD_REFERENCE_RESOLVED, '$components.parameters.nope'],
+      [codes.ARAZZO_REUSABLE_FIELD_REFERENCE_RESOLVED, '$inputs.nope'],
+    ],
+  },
+  {
+    name: 'a reference in a document without components',
+    step: 'operationId: listPets\nparameters:\n  - reference: $components.parameters.page',
+    version: '1.0.1',
+    expected: [[codes.ARAZZO_REUSABLE_FIELD_REFERENCE_RESOLVED, '$components.parameters.page']],
+  },
+  {
+    name: 'a reference to a component of another kind than the list takes',
+    step: `operationId: listPets
+parameters:
+  - reference: $components.successActions.done
+onSuccess:
+  - reference: $components.successActions.done
+  - reference: $components.parameters.page
+onFailure:
+  - reference: $components.failureActions.stop`,
+    rest: `components:
+  parameters:
+    page: { name: page, in: query, value: 1 }
+  successActions:
+    done: { name: done, type: end }
+  failureActions:
+    stop: { name: stop, type: end }
+`,
+    expected: [
+      [codes.ARAZZO_REUSABLE_FIELD_REFERENCE_RESOLVED, '$components.successActions.done'],
+      [codes.ARAZZO_REUSABLE_FIELD_REFERENCE_RESOLVED, '$components.parameters.page'],
+    ],
   },
 ];
 

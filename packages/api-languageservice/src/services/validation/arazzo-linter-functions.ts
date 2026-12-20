@@ -1,6 +1,9 @@
 import { Element, MemberElement, includesClasses } from '@speclynx/apidom-datamodel';
 import { toValue } from '@speclynx/apidom-core';
-import { extract as extractRuntimeExpressions } from '@swaggerexpert/arazzo-runtime-expression';
+import {
+  extract as extractRuntimeExpressions,
+  parse as parseRuntimeExpression,
+} from '@swaggerexpert/arazzo-runtime-expression';
 
 import { isArray, isMember, isObject, isString } from '../../utils/utils.ts';
 import { FunctionItem } from '../../apidom-language-types.ts';
@@ -180,6 +183,15 @@ const stepSourceDescription = (step: Element): Element | undefined => {
   return sources.length === 1 ? sources[0] : undefined;
 };
 
+/** The component type that the Reusable Objects of a list have to reference. */
+const COMPONENT_TYPES: Record<string, string> = {
+  parameters: 'parameters',
+  successActions: 'successActions',
+  onSuccess: 'successActions',
+  failureActions: 'failureActions',
+  onFailure: 'failureActions',
+};
+
 export const arazzoLinterFunctions: FunctionItem[] = [
   {
     functionName: 'apilintArazzoStepReferencesResolved',
@@ -220,6 +232,24 @@ export const arazzoLinterFunctions: FunctionItem[] = [
       const step = closest(element, 'step');
       const source = step && stepSourceDescription(step);
       return !source || stringField(source, 'type') !== 'openapi';
+    },
+  },
+  {
+    functionName: 'apilintArazzoComponentReferenceResolved',
+    function: (element: Element): boolean => {
+      // Validate that a Reusable Object's `reference` resolves to an entry of `components`, of the
+      // kind that the list it is in takes
+      if (!element || !isString(element)) return true;
+      const value = toValue(element) as string;
+      if (value.length === 0) return true;
+      const { result, tree } = parseRuntimeExpression(value);
+      if (!result.success || !tree || tree.type !== 'ComponentsExpression') return false;
+      const list = closest(element, 'reusable')?.parent?.parent;
+      const listName = list && isMember(list) ? (toValue(list.key as Element) as string) : '';
+      const componentType = COMPONENT_TYPES[listName];
+      if (componentType !== undefined && componentType !== tree.componentType) return false;
+      const components = field(closest(element, 'arazzoSpecification1'), 'components');
+      return field(field(components, tree.componentType), tree.componentName) !== undefined;
     },
   },
 ];
