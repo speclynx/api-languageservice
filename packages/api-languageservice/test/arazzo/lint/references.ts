@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { assert } from 'chai';
@@ -565,5 +567,35 @@ describe('arazzo-lint-references', function () {
 
   context('given parsed source descriptions', function () {
     sourceCases.forEach((testCase) => check(testCase, true));
+
+    it('reads the sources from the location of a document with a half typed key', async function () {
+      const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'arazzo-sources-'));
+      const workingDirectory = process.cwd();
+      // a file of the same name, but without operations, in the working directory
+      fs.writeFileSync(
+        path.join(directory, 'openapi.yaml'),
+        'openapi: 3.1.0\ninfo: { title: Other, version: 1.0.0 }\npaths: {}\n',
+      );
+      const doc = TextDocument.create(
+        documentUri,
+        'yaml',
+        0,
+        document('operationId: listPets\npar'),
+      );
+      const service = languageService(true);
+
+      process.chdir(directory);
+      try {
+        const diagnostics = await service.doValidation(doc);
+
+        assert.isTrue(diagnostics.some(({ source }) => source === 'syntax'));
+        assert.isFalse(
+          diagnostics.some(({ code }) => code === codes.ARAZZO_STEP_FIELD_OPERATION_ID_RESOLVED),
+        );
+      } finally {
+        process.chdir(workingDirectory);
+        fs.rmSync(directory, { recursive: true });
+      }
+    });
   });
 });
