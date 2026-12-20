@@ -334,6 +334,8 @@ export enum ApilintCodes {
     // (undocumented)
     ARAZZO_STEP_FIELD_ACTION_EQUALS = 9051401,
     // (undocumented)
+    ARAZZO_STEP_FIELD_ACTION_ONLY_ASYNCAPI = 9051402,
+    // (undocumented)
     ARAZZO_STEP_FIELD_ACTION_TYPE = 9051400,
     // (undocumented)
     ARAZZO_STEP_FIELD_CHANNEL_PATH_MUTUALLY_EXCLUSIVE = 9051101,
