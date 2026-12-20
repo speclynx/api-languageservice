@@ -10,6 +10,8 @@ import { FunctionItem } from '../../apidom-language-types.ts';
  * never guess: what cannot be told from the document passes.
  */
 
+const SOURCE_DESCRIPTIONS = '$sourceDescriptions.';
+
 const field = (element: Element | undefined, key: string): Element | undefined =>
   element && isObject(element) ? element.get(key) : undefined;
 
@@ -28,6 +30,9 @@ const closest = (element: Element, type: string): Element | undefined => {
   }
   return node;
 };
+
+const sourceDescriptionsOf = (element: Element): Element[] =>
+  items(field(closest(element, 'arazzoSpecification1'), 'sourceDescriptions'));
 
 /**
  * The fields whose string values may hold Runtime Expressions, per the type of the element the
@@ -142,6 +147,14 @@ const namesOf = (elements: Element[], key: string): string[] =>
     .map((element) => stringField(element, key))
     .filter((name): name is string => name !== undefined);
 
+const sourceDescriptionOf = (element: Element, reference: string): Element | undefined => {
+  const sources = sourceDescriptionsOf(element);
+  const name = findReferencedName(reference, namesOf(sources, 'name'));
+  return name === undefined
+    ? undefined
+    : sources.find((source) => stringField(source, 'name') === name);
+};
+
 export const arazzoLinterFunctions: FunctionItem[] = [
   {
     functionName: 'apilintArazzoStepReferencesResolved',
@@ -161,6 +174,16 @@ export const arazzoLinterFunctions: FunctionItem[] = [
         const rest = reference.slice(stepId.length);
         return rest.startsWith('.outputs.') || '.outputs.'.startsWith(rest);
       });
+    },
+  },
+  {
+    functionName: 'apilintArazzoSourceDescriptionReferencesResolved',
+    function: (element: Element): boolean => {
+      // Validate that each `$sourceDescriptions.<name>` of a string names a declared source
+      if (!element || !isString(element)) return true;
+      return expressionReferences(element, SOURCE_DESCRIPTIONS)
+        .filter((reference) => reference.length > 0)
+        .every((reference) => sourceDescriptionOf(element, reference) !== undefined);
     },
   },
 ];

@@ -262,6 +262,8 @@ export enum ApilintCodes {
     // (undocumented)
     ARAZZO_RUNTIME_EXPRESSION = 9160000,
     // (undocumented)
+    ARAZZO_RUNTIME_EXPRESSION_SOURCE_DESCRIPTION_RESOLVED = 9160200,
+    // (undocumented)
     ARAZZO_RUNTIME_EXPRESSION_STEP_RESOLVED = 9160100,
     // (undocumented)
     ARAZZO_SELECTOR = 9150000,
