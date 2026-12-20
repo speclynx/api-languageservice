@@ -1,5 +1,6 @@
 import { Element, MemberElement, includesClasses } from '@speclynx/apidom-datamodel';
 import { toValue } from '@speclynx/apidom-core';
+import { test as testJSONPath } from '@swaggerexpert/jsonpath';
 import {
   extract as extractRuntimeExpressions,
   parse as parseRuntimeExpression,
@@ -298,6 +299,21 @@ export const arazzoLinterFunctions: FunctionItem[] = [
       const source = element && stepSourceDescription(element);
       const type = source && stringField(source, 'type');
       return type !== undefined && types.includes(type);
+    },
+  },
+  {
+    functionName: 'apilintArazzoConditionJSONPathValid',
+    function: (element: Element): boolean => {
+      // Validate that a criterion's condition is an RFC 9535 JSONPath expression, when its type says
+      // so. An Expression Type Object may ask for the earlier draft, which has no formal grammar.
+      const criterion = element?.parent?.parent;
+      if (!criterion || !isString(element)) return true;
+      const { type, version } = criterionType(criterion);
+      if (type !== 'jsonpath' || (version !== undefined && version !== 'rfc9535')) return true;
+      const value = toValue(element) as string;
+      // a Runtime Expression embedded in the condition is replaced before it is evaluated
+      if (value.includes('{$')) return true;
+      return testJSONPath(value);
     },
   },
 ];

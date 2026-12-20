@@ -20,6 +20,7 @@ const referenceCodes = [
   codes.ARAZZO_STEP_FIELD_OPERATION_PATH_SOURCE_DESCRIPTION,
   codes.ARAZZO_STEP_FIELD_CHANNEL_PATH_SOURCE_DESCRIPTION,
   codes.ARAZZO_STEP_FIELD_OPERATION_ID_QUALIFIED,
+  codes.ARAZZO_CRITERION_FIELD_CONDITION_JSONPATH_VALID,
 ] as number[];
 
 type Source = [name: string, type: string | undefined, url?: string];
@@ -361,6 +362,49 @@ channelPath: '{$sourceDescriptions.petStore.listPets}'`,
     name: 'an unqualified operationId with one such source beside an Arazzo one',
     step: 'operationId: listPets',
     sources: [petStore, ['flows', 'arazzo']],
+  },
+  // JSONPath conditions
+  {
+    name: 'a condition that is not a JSONPath query',
+    step: `operationId: listPets
+successCriteria:
+  - context: $response.body
+    condition: $.token != null
+    type: jsonpath
+  - context: $response.body
+    condition: $.other != null
+    type:
+      type: jsonpath
+      version: rfc9535
+  - context: $response.body
+    condition: $.draft != null
+    type:
+      type: jsonpath
+      version: draft-goessner-dispatch-jsonpath-00
+  - context: $response.body
+    condition: $[?count(@.pets) > 0]
+    type: jsonpath
+  - context: $response.body
+    condition: $[?@.id == {$inputs.id}]
+    type: jsonpath`,
+    expected: [
+      [codes.ARAZZO_CRITERION_FIELD_CONDITION_JSONPATH_VALID, '$.token != null'],
+      [codes.ARAZZO_CRITERION_FIELD_CONDITION_JSONPATH_VALID, '$.other != null'],
+    ],
+  },
+  {
+    name: 'conditions with deeply nested functions, in linear time',
+    step: `operationId: listPets
+successCriteria:
+  - context: $response.body
+    condition: '$[?${'length('.repeat(20)}'
+    type: jsonpath
+  - context: $response.body
+    condition: '$[?${'length('.repeat(20)}@${')'.repeat(20)} > 0]'
+    type: jsonpath`,
+    expected: [
+      [codes.ARAZZO_CRITERION_FIELD_CONDITION_JSONPATH_VALID, `'$[?${'length('.repeat(20)}'`],
+    ],
   },
 ];
 

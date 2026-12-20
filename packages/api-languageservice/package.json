@@ -252,7 +252,7 @@
     "@speclynx/apidom-traverse": "^7.6.0",
     "@swaggerexpert/arazzo-runtime-expression": "^3.4.0",
     "@swaggerexpert/json-pointer": "^3.0.3",
-    "@swaggerexpert/jsonpath": "^5.0.0",
+    "@swaggerexpert/jsonpath": "^5.0.1",
     "openapi-path-templating": "^2.3.0",
     "prettier": "^3.9.6",
     "ramda": "~0.32.0",
