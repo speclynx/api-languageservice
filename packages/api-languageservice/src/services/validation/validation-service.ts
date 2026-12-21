@@ -55,7 +55,7 @@ import {
   getReferencedElementValue,
   matchesTargetSpecs,
 } from '../../utils/utils.ts';
-import { createYamlAddChildEdit } from './add-child-edit.ts';
+import { createJsonAddChildEdit, createYamlAddChildEdit } from './add-child-edit.ts';
 import { standardLinterfunctionsMap } from './linter-functions.ts';
 import { FunctionTimes, RuleProcessingTimes, runRules } from './rule-runner.ts';
 import { toDiagnostic } from './rule-result.ts';
@@ -1235,12 +1235,13 @@ export class DefaultValidationService implements ValidationService {
                 // TODO (frantuma@yahoo.com)  use apidom node to add a child  whenroundtrip serialization gets supported
                 let edit: TextEdit | undefined;
                 if (isJsonDocument) {
-                  // get the range of 0 length for the same line + 1
-                  const line = diag.range.start.line + 1;
-                  // get the char with indent
-                  // TODO (frantuma@yahoo.com)  better indent handling
-                  const character = diag.range.start.character + 2;
-                  edit = TextEdit.insert({ line, character }, quickFix.snippetJson || '');
+                  edit = createJsonAddChildEdit(
+                    textDocument,
+                    api,
+                    diag.range,
+                    quickFix,
+                    (element) => this.hasLintRule(lang, element, diag),
+                  );
                 } else {
                   edit = createYamlAddChildEdit(
                     textDocument,

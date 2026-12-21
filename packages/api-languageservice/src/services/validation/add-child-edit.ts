@@ -1,4 +1,4 @@
-import { Element } from '@speclynx/apidom-datamodel';
+import { Element, ObjectElement } from '@speclynx/apidom-datamodel';
 import { findAtOffset } from '@speclynx/apidom-traverse';
 import { Range, TextEdit } from 'vscode-languageserver-types';
 import { TextDocument } from 'vscode-languageserver-textdocument';
@@ -83,6 +83,60 @@ const flowSnippet = (snippet: string): string =>
     .replace(/\s*,$/, '');
 
 /**
+ * The object a diagnostic is about, or the one the `target` of the quick fix leads to from there.
+ */
+function resolveAddChildObject(
+  api: Element,
+  textDocument: TextDocument,
+  markedRange: Range,
+  quickFix: QuickFixData,
+  isRuleOf: (element: Element) => boolean,
+): ObjectElement | undefined {
+  const marked = findMarkedElement(
+    api,
+    textDocument.offsetAt(markedRange.start),
+    textDocument.offsetAt(markedRange.end),
+    isRuleOf,
+  );
+  const object = marked && quickFix.target ? processPath(marked, quickFix.target, api) : marked;
+  return object && isObject(object) ? object : undefined;
+}
+
+/**
+ * The edit that adds a child to the JSON object a diagnostic is about, or to the one the
+ * `target` of the quick fix leads to from there. The child becomes the first field, inserted
+ * right after the opening brace, so the object keeps its layout and the document stays valid JSON.
+ *
+ * `undefined` when there is no such object, or when the fix has no JSON snippet.
+ */
+export function createJsonAddChildEdit(
+  textDocument: TextDocument,
+  api: Element,
+  markedRange: Range,
+  quickFix: QuickFixData,
+  isRuleOf: (element: Element) => boolean,
+): TextEdit | undefined {
+  const { snippetJson } = quickFix;
+  if (!snippetJson) return undefined;
+
+  const object = resolveAddChildObject(api, textDocument, markedRange, quickFix, isRuleOf);
+  if (!object) return undefined;
+
+  const { offset, length } = getSourceMap(object);
+  const text = textDocument.getText();
+  if (length === 0 || text.charAt(offset) !== '{') return undefined;
+
+  // keep the spaces written after the brace, so a one-line object stays on its line
+  const spaces = text.slice(offset + 1).match(/^[ \t]*/)![0];
+  const rest = text.slice(offset + 1 + spaces.length);
+  const separator = object.length > 0 ? (/^\r?\n/.test(rest) ? ',' : ', ') : '';
+  return TextEdit.insert(
+    textDocument.positionAt(offset + 1 + spaces.length),
+    `${flowSnippet(snippetJson)}${separator}`,
+  );
+}
+
+/**
  * The edit that adds a child to the YAML mapping a diagnostic is about, or to the one the
  * `target` of the quick fix leads to from there. The child becomes the first field and is written
  * in the style of the mapping.
@@ -99,16 +153,10 @@ export function createYamlAddChildEdit(
   quickFix: QuickFixData,
   isRuleOf: (element: Element) => boolean,
 ): TextEdit | undefined {
-  const { snippetYaml, snippetJson, target } = quickFix;
+  const { snippetYaml, snippetJson } = quickFix;
 
-  const marked = findMarkedElement(
-    api,
-    textDocument.offsetAt(markedRange.start),
-    textDocument.offsetAt(markedRange.end),
-    isRuleOf,
-  );
-  const object = marked && target ? processPath(marked, target, api) : marked;
-  if (!object || !isObject(object)) return undefined;
+  const object = resolveAddChildObject(api, textDocument, markedRange, quickFix, isRuleOf);
+  if (!object) return undefined;
 
   const text = textDocument.getText();
   const insert = (offset: number, newText: string): TextEdit =>
