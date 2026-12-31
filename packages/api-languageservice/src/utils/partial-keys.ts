@@ -44,7 +44,10 @@ const DOCUMENT_MARKER = /^(?:---|\.\.\.)(?:\s|$)/;
 const stripComment = (text: string): string => text.replace(/(^|\s)#.*$/, '').trimEnd();
 
 /** Whether a key has nothing but an anchor, a tag or a comment on its line. */
-const hasNoValue = (line: Line): boolean => /^(?:[&!]\S*\s*)*$/.test(stripComment(line.value));
+const hasNoValue = (line: Line): boolean =>
+  stripComment(line.value)
+    .split(/\s+/)
+    .every((token) => token === '' || /^[&!]/.test(token));
 
 /** Whether a quoted scalar or a flow collection starts in the text and does not end in it. */
 const isUnclosed = (text: string): boolean => {

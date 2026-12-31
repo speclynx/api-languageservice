@@ -115,6 +115,17 @@ describe('partial keys and YAML syntax errors', function () {
       }
     });
 
+    it('should correct a key below a long tag or value in linear time', async function () {
+      assert.deepEqual(
+        await getCorrections(openapi('info: &a !b', '  tit', '  version: b', 'paths: {}')),
+        { 2: '  ti:' },
+      );
+      assert.deepEqual(
+        await getCorrections(openapi(`info: ${'!'.repeat(60)} a`, '  tit', '  version: b')),
+        {},
+      );
+    });
+
     it('should not alter flow collections', async function () {
       for (const lines of [
         ['info:', '  license: {', '    name: x', '    url: http://a.b', '  }', 'paths: {}'],
@@ -144,7 +155,7 @@ describe('partial keys and YAML syntax errors', function () {
       (await validate(text)).map(({ message }) => String(message));
 
     const complete = async (text: string): Promise<string[]> => {
-      const document = createDocument(text.replace('|', ''));
+      const document = createDocument(text.replaceAll('|', ''));
       const result = await languageService.doCompletion(
         document,
         document.positionAt(text.indexOf('|')),
