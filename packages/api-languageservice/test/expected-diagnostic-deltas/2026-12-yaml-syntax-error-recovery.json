@@ -1,5 +1,5 @@
 {
-  "reason": "ApiDOM 7.6.3 recovers from YAML syntax errors: the error is reported where it is, and the content recovered around it is validated; a partial key above the error is still corrected",
+  "reason": "ApiDOM 7.6.3 recovers from YAML syntax errors: the error is reported where it is, and the content recovered around it is validated",
   "fixtures": {
     "async-info-correct.yaml": {
       "removed": [

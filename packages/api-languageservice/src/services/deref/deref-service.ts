@@ -12,7 +12,7 @@ import { dereferenceApiDOM } from '@speclynx/apidom-reference';
 
 import { DerefContext, Format, LanguageSettings } from '../../apidom-language-types.ts';
 import { parse } from '../../parser-factory.ts';
-import { isJsonDoc } from '../../utils/utils.ts';
+import { isJsonDoc, isWarningAnnotation } from '../../utils/utils.ts';
 
 export interface DerefService {
   doDeref(textDocument: TextDocument, derefContext: DerefContext): Promise<string>;
@@ -50,6 +50,11 @@ export class DefaultDerefService implements DerefService {
 
     // no API document has been parsed
     if (api === undefined) return '';
+    // the parser drops content it cannot recover around a syntax error: no output rather than one
+    // with parts missing
+    if ([...(result.annotations ?? [])].some((annotation) => !isWarningAnnotation(annotation))) {
+      return '';
+    }
 
     let baseURI: string | undefined = '/foo';
 

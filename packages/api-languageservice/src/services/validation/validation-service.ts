@@ -39,6 +39,7 @@ import {
 import {
   checkConditions,
   correctPartialKeys,
+  isWarningAnnotation,
   findNamespace,
   getSourceMap,
   getSpecVersion,
@@ -76,6 +77,14 @@ export interface ValidationService {
 
   registerProvider(provider: ValidationProvider): void;
 }
+
+/**
+ * Whether the annotation is the parser's warning about further YAML documents, in a text that has
+ * no document markers and so only one document.
+ */
+const isRestOfDocument = (annotation: Element, text: string): boolean =>
+  String(toValue(annotation)).startsWith('Only first document within YAML stream') &&
+  !/^(?:---|\.\.\.)(?:\s|$)/m.test(text);
 
 export class DefaultValidationService implements ValidationService {
   private validationEnabled: boolean | undefined;
@@ -607,6 +616,9 @@ export class DefaultValidationService implements ValidationService {
         ) {
           return diagnostics;
         }
+        const isWarning = isWarningAnnotation(annotation);
+        // recovering from an error on the first line, the parser reads the rest as another document
+        if (isWarning && isRestOfDocument(annotation, text)) continue;
         const nodeSourceMap = getSourceMap(annotation);
         let location = { offset: nodeSourceMap.offset, length: nodeSourceMap.length };
         if (
@@ -634,7 +646,13 @@ export class DefaultValidationService implements ValidationService {
           message = `YAML Syntax error: '... ${message.substring(20)}'`;
         }
 
-        const diagnostic = Diagnostic.create(range, message, DiagnosticSeverity.Error, 0, 'syntax');
+        const diagnostic = Diagnostic.create(
+          range,
+          message,
+          isWarning ? DiagnosticSeverity.Warning : DiagnosticSeverity.Error,
+          0,
+          'syntax',
+        );
         if (context && context.relatedInformation) {
           diagnostic.relatedInformation = [
             {
@@ -680,7 +698,9 @@ export class DefaultValidationService implements ValidationService {
     if (api === undefined) return diagnostics;
     const specVersion = getSpecVersion(api);
 
-    const hasSyntaxErrors = !!diagnostics.length;
+    const hasSyntaxErrors = diagnostics.some(
+      ({ severity }) => severity === DiagnosticSeverity.Error,
+    );
 
     const pointersMap: Record<string, Pointer[]> = {};
     // Overlay only allows same-document references (Reusable Action References), so they are

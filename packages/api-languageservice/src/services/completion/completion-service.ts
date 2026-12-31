@@ -61,6 +61,7 @@ import {
   findNamespace,
   getReferencedElementValue,
 } from '../../utils/utils.ts';
+import { isPartialKeyBetweenKeys } from '../../utils/partial-keys.ts';
 import { standardLinterfunctionsMap } from '../validation/linter-functions.ts';
 
 export interface CompletionsCollector {
@@ -306,7 +307,7 @@ export class DefaultCompletionService implements CompletionService {
     let processedText;
     let textModified = false;
     if (contentLanguage.format !== 'JSON') {
-      if (isPartialKey(textDocument, offset)) {
+      if (isPartialKey(textDocument, offset) || isPartialKeyBetweenKeys(textDocument, offset)) {
         debug('doCompletion - isPartialKey', { offset });
         processedText = `${textDocument.getText().slice(0, offset - 1)}:${textDocument
           .getText()
@@ -328,7 +329,14 @@ export class DefaultCompletionService implements CompletionService {
     }
     perfStart(PerfLabels.CORRECT_PARTIAL);
     debug('doCompletion - correctPartialKeys');
-    processedText = correctPartialKeys(result, textDocument, contentLanguage.format === 'JSON');
+    // on top of the correction at the caret, which must not be lost
+    processedText = correctPartialKeys(
+      result,
+      processedText
+        ? TextDocument.create(textDocument.uri, textDocument.languageId, 0, processedText)
+        : textDocument,
+      contentLanguage.format === 'JSON',
+    );
     trace('doCompletion - processedText second', processedText);
     perfEnd(PerfLabels.CORRECT_PARTIAL);
     if (processedText) {
