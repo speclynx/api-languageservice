@@ -1,0 +1,1078 @@
+{
+  "reason": "ApiDOM 7.7.0 recovers from YAML syntax errors: the error says what is wrong and where, and the content recovered around it is validated",
+  "fixtures": {
+    "async-info-correct.yaml": {
+      "removed": [
+        {
+          "range": {
+            "start": {
+              "line": 3,
+              "character": 0
+            },
+            "end": {
+              "line": 3,
+              "character": 9
+            }
+          },
+          "message": "(Error YAML syntax error)",
+          "severity": 1,
+          "code": 0,
+          "source": "syntax"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 1,
+              "character": 0
+            },
+            "end": {
+              "line": 1,
+              "character": 4
+            }
+          },
+          "message": "should always have a 'title'",
+          "severity": 1,
+          "code": 70101,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "add 'title' field",
+                "action": "addChild",
+                "snippetYaml": "title: \n  ",
+                "snippetJson": "\"title\": \"\",\n    "
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 1,
+              "character": 0
+            },
+            "end": {
+              "line": 1,
+              "character": 4
+            }
+          },
+          "message": "Object includes not allowed fields",
+          "severity": 1,
+          "code": 15000,
+          "source": "apilint"
+        }
+      ],
+      "added": [
+        {
+          "range": {
+            "start": {
+              "line": 2,
+              "character": 7
+            },
+            "end": {
+              "line": 2,
+              "character": 7
+            }
+          },
+          "message": "(Error YAML syntax error) Expected \":\".",
+          "severity": 1,
+          "code": 0,
+          "source": "syntax"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 2,
+              "character": 7
+            },
+            "end": {
+              "line": 2,
+              "character": 7
+            }
+          },
+          "message": "title must be a string",
+          "severity": 1,
+          "code": 70100,
+          "source": "apilint",
+          "data": {}
+        }
+      ]
+    },
+    "async-info-newline.yaml": {
+      "removed": [
+        {
+          "range": {
+            "start": {
+              "line": 3,
+              "character": 0
+            },
+            "end": {
+              "line": 3,
+              "character": 9
+            }
+          },
+          "message": "(Error YAML syntax error)",
+          "severity": 1,
+          "code": 0,
+          "source": "syntax"
+        }
+      ],
+      "added": [
+        {
+          "range": {
+            "start": {
+              "line": 2,
+              "character": 5
+            },
+            "end": {
+              "line": 2,
+              "character": 5
+            }
+          },
+          "message": "(Error YAML syntax error) Expected \":\".",
+          "severity": 1,
+          "code": 0,
+          "source": "syntax"
+        }
+      ]
+    },
+    "async-info.yaml": {
+      "removed": [
+        {
+          "range": {
+            "start": {
+              "line": 3,
+              "character": 0
+            },
+            "end": {
+              "line": 3,
+              "character": 9
+            }
+          },
+          "message": "(Error YAML syntax error)",
+          "severity": 1,
+          "code": 0,
+          "source": "syntax"
+        }
+      ],
+      "added": [
+        {
+          "range": {
+            "start": {
+              "line": 2,
+              "character": 5
+            },
+            "end": {
+              "line": 2,
+              "character": 5
+            }
+          },
+          "message": "(Error YAML syntax error) Expected \":\".",
+          "severity": 1,
+          "code": 0,
+          "source": "syntax"
+        }
+      ]
+    },
+    "conversion/invalid-yaml.yaml": {
+      "removed": [
+        {
+          "range": {
+            "start": {
+              "line": 5,
+              "character": 0
+            },
+            "end": {
+              "line": 5,
+              "character": 3
+            }
+          },
+          "message": "(Error YAML syntax error)",
+          "severity": 1,
+          "code": 0,
+          "source": "syntax"
+        }
+      ],
+      "added": [
+        {
+          "range": {
+            "start": {
+              "line": 5,
+              "character": 3
+            },
+            "end": {
+              "line": 5,
+              "character": 3
+            }
+          },
+          "message": "(Error YAML syntax error) Expected \":\".",
+          "severity": 1,
+          "code": 0,
+          "source": "syntax"
+        }
+      ]
+    },
+    "openapi-complete-filter.yaml": {
+      "removed": [
+        {
+          "range": {
+            "start": {
+              "line": 5,
+              "character": 0
+            },
+            "end": {
+              "line": 5,
+              "character": 13
+            }
+          },
+          "message": "(Error YAML syntax error)",
+          "severity": 1,
+          "code": 0,
+          "source": "syntax"
+        }
+      ],
+      "added": [
+        {
+          "range": {
+            "start": {
+              "line": 4,
+              "character": 8
+            },
+            "end": {
+              "line": 4,
+              "character": 8
+            }
+          },
+          "message": "(Error YAML syntax error) Expected \":\".",
+          "severity": 1,
+          "code": 0,
+          "source": "syntax"
+        }
+      ]
+    },
+    "sample-api-error-async.yaml": {
+      "removed": [
+        {
+          "range": {
+            "start": {
+              "line": 12,
+              "character": 0
+            },
+            "end": {
+              "line": 12,
+              "character": 9
+            }
+          },
+          "message": "(Error YAML syntax error)",
+          "severity": 1,
+          "code": 0,
+          "source": "syntax"
+        }
+      ],
+      "added": [
+        {
+          "range": {
+            "start": {
+              "line": 12,
+              "character": 6
+            },
+            "end": {
+              "line": 12,
+              "character": 6
+            }
+          },
+          "message": "(Error YAML syntax error) Unexpected indentation.",
+          "severity": 1,
+          "code": 0,
+          "source": "syntax"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 2,
+              "character": 0
+            },
+            "end": {
+              "line": 2,
+              "character": 4
+            }
+          },
+          "message": "Object includes not allowed fields",
+          "severity": 1,
+          "code": 15000,
+          "source": "apilint"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 54,
+              "character": 22
+            },
+            "end": {
+              "line": 54,
+              "character": 49
+            }
+          },
+          "message": "local reference not found",
+          "severity": 1,
+          "code": "1425-27-<time>",
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "update to #/components/schemas/Tag",
+                "action": "updateValue",
+                "functionParams": ["#/components/schemas/Tag"]
+              },
+              {
+                "message": "update to #/components/schemas/Category",
+                "action": "updateValue",
+                "functionParams": ["#/components/schemas/Category"]
+              },
+              {
+                "message": "update to #/components/messages/userSignUp/payload",
+                "action": "updateValue",
+                "functionParams": ["#/components/messages/userSignUp/payload"]
+              },
+              {
+                "message": "update to #/components/messages/userSignUp/headers",
+                "action": "updateValue",
+                "functionParams": ["#/components/messages/userSignUp/headers"]
+              },
+              {
+                "message": "update to #/components/schemas/Tag/properties/name",
+                "action": "updateValue",
+                "functionParams": ["#/components/schemas/Tag/properties/name"]
+              },
+              {
+                "message": "update to #/components/schemas/Tag/properties/id",
+                "action": "updateValue",
+                "functionParams": ["#/components/schemas/Tag/properties/id"]
+              },
+              {
+                "message": "update to #/components/schemas/Category/properties/name",
+                "action": "updateValue",
+                "functionParams": ["#/components/schemas/Category/properties/name"]
+              },
+              {
+                "message": "update to #/components/schemas/Category/properties/id",
+                "action": "updateValue",
+                "functionParams": ["#/components/schemas/Category/properties/id"]
+              },
+              {
+                "message": "update to #/channels/user~1%7BuserId%7D~1signup/subscribe/message/payload",
+                "action": "updateValue",
+                "functionParams": [
+                  "#/channels/user~1%7BuserId%7D~1signup/subscribe/message/payload"
+                ]
+              },
+              {
+                "message": "update to #/channels/user~1%7BuserId%7D~1signup/parameters/userId/schema",
+                "action": "updateValue",
+                "functionParams": ["#/channels/user~1%7BuserId%7D~1signup/parameters/userId/schema"]
+              },
+              {
+                "message": "update to #/components/messages/userSignUp/headers/properties/applicationInstanceId",
+                "action": "updateValue",
+                "functionParams": [
+                  "#/components/messages/userSignUp/headers/properties/applicationInstanceId"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 56,
+              "character": 22
+            },
+            "end": {
+              "line": 56,
+              "character": 51
+            }
+          },
+          "message": "local reference not found",
+          "severity": 1,
+          "code": "1495-29-<time>",
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "update to #/components/schemas/Tag",
+                "action": "updateValue",
+                "functionParams": ["#/components/schemas/Tag"]
+              },
+              {
+                "message": "update to #/components/schemas/Category",
+                "action": "updateValue",
+                "functionParams": ["#/components/schemas/Category"]
+              },
+              {
+                "message": "update to #/components/messages/userSignUp/payload",
+                "action": "updateValue",
+                "functionParams": ["#/components/messages/userSignUp/payload"]
+              },
+              {
+                "message": "update to #/components/messages/userSignUp/headers",
+                "action": "updateValue",
+                "functionParams": ["#/components/messages/userSignUp/headers"]
+              },
+              {
+                "message": "update to #/components/schemas/Tag/properties/name",
+                "action": "updateValue",
+                "functionParams": ["#/components/schemas/Tag/properties/name"]
+              },
+              {
+                "message": "update to #/components/schemas/Tag/properties/id",
+                "action": "updateValue",
+                "functionParams": ["#/components/schemas/Tag/properties/id"]
+              },
+              {
+                "message": "update to #/components/schemas/Category/properties/name",
+                "action": "updateValue",
+                "functionParams": ["#/components/schemas/Category/properties/name"]
+              },
+              {
+                "message": "update to #/components/schemas/Category/properties/id",
+                "action": "updateValue",
+                "functionParams": ["#/components/schemas/Category/properties/id"]
+              },
+              {
+                "message": "update to #/channels/user~1%7BuserId%7D~1signup/subscribe/message/payload",
+                "action": "updateValue",
+                "functionParams": [
+                  "#/channels/user~1%7BuserId%7D~1signup/subscribe/message/payload"
+                ]
+              },
+              {
+                "message": "update to #/channels/user~1%7BuserId%7D~1signup/parameters/userId/schema",
+                "action": "updateValue",
+                "functionParams": ["#/channels/user~1%7BuserId%7D~1signup/parameters/userId/schema"]
+              },
+              {
+                "message": "update to #/components/messages/userSignUp/headers/properties/applicationInstanceId",
+                "action": "updateValue",
+                "functionParams": [
+                  "#/components/messages/userSignUp/headers/properties/applicationInstanceId"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 101,
+              "character": 20
+            },
+            "end": {
+              "line": 101,
+              "character": 53
+            }
+          },
+          "message": "local reference not found",
+          "severity": 1,
+          "code": "2497-33-<time>",
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "update to #/components/schemas/Tag",
+                "action": "updateValue",
+                "functionParams": ["#/components/schemas/Tag"]
+              },
+              {
+                "message": "update to #/components/schemas/Category",
+                "action": "updateValue",
+                "functionParams": ["#/components/schemas/Category"]
+              },
+              {
+                "message": "update to #/components/messages/userSignUp/payload",
+                "action": "updateValue",
+                "functionParams": ["#/components/messages/userSignUp/payload"]
+              },
+              {
+                "message": "update to #/components/messages/userSignUp/headers",
+                "action": "updateValue",
+                "functionParams": ["#/components/messages/userSignUp/headers"]
+              },
+              {
+                "message": "update to #/components/schemas/Tag/properties/name",
+                "action": "updateValue",
+                "functionParams": ["#/components/schemas/Tag/properties/name"]
+              },
+              {
+                "message": "update to #/components/schemas/Tag/properties/id",
+                "action": "updateValue",
+                "functionParams": ["#/components/schemas/Tag/properties/id"]
+              },
+              {
+                "message": "update to #/components/schemas/Category/properties/name",
+                "action": "updateValue",
+                "functionParams": ["#/components/schemas/Category/properties/name"]
+              },
+              {
+                "message": "update to #/components/schemas/Category/properties/id",
+                "action": "updateValue",
+                "functionParams": ["#/components/schemas/Category/properties/id"]
+              },
+              {
+                "message": "update to #/channels/user~1%7BuserId%7D~1signup/subscribe/message/payload",
+                "action": "updateValue",
+                "functionParams": [
+                  "#/channels/user~1%7BuserId%7D~1signup/subscribe/message/payload"
+                ]
+              },
+              {
+                "message": "update to #/channels/user~1%7BuserId%7D~1signup/parameters/userId/schema",
+                "action": "updateValue",
+                "functionParams": ["#/channels/user~1%7BuserId%7D~1signup/parameters/userId/schema"]
+              },
+              {
+                "message": "update to #/components/messages/userSignUp/headers/properties/applicationInstanceId",
+                "action": "updateValue",
+                "functionParams": [
+                  "#/components/messages/userSignUp/headers/properties/applicationInstanceId"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 103,
+              "character": 20
+            },
+            "end": {
+              "line": 103,
+              "character": 49
+            }
+          },
+          "message": "local reference not found",
+          "severity": 1,
+          "code": "2569-29-<time>",
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "update to #/components/schemas/Tag",
+                "action": "updateValue",
+                "functionParams": ["#/components/schemas/Tag"]
+              },
+              {
+                "message": "update to #/components/schemas/Category",
+                "action": "updateValue",
+                "functionParams": ["#/components/schemas/Category"]
+              },
+              {
+                "message": "update to #/components/messages/userSignUp/payload",
+                "action": "updateValue",
+                "functionParams": ["#/components/messages/userSignUp/payload"]
+              },
+              {
+                "message": "update to #/components/messages/userSignUp/headers",
+                "action": "updateValue",
+                "functionParams": ["#/components/messages/userSignUp/headers"]
+              },
+              {
+                "message": "update to #/components/schemas/Tag/properties/name",
+                "action": "updateValue",
+                "functionParams": ["#/components/schemas/Tag/properties/name"]
+              },
+              {
+                "message": "update to #/components/schemas/Tag/properties/id",
+                "action": "updateValue",
+                "functionParams": ["#/components/schemas/Tag/properties/id"]
+              },
+              {
+                "message": "update to #/components/schemas/Category/properties/name",
+                "action": "updateValue",
+                "functionParams": ["#/components/schemas/Category/properties/name"]
+              },
+              {
+                "message": "update to #/components/schemas/Category/properties/id",
+                "action": "updateValue",
+                "functionParams": ["#/components/schemas/Category/properties/id"]
+              },
+              {
+                "message": "update to #/channels/user~1%7BuserId%7D~1signup/subscribe/message/payload",
+                "action": "updateValue",
+                "functionParams": [
+                  "#/channels/user~1%7BuserId%7D~1signup/subscribe/message/payload"
+                ]
+              },
+              {
+                "message": "update to #/channels/user~1%7BuserId%7D~1signup/parameters/userId/schema",
+                "action": "updateValue",
+                "functionParams": ["#/channels/user~1%7BuserId%7D~1signup/parameters/userId/schema"]
+              },
+              {
+                "message": "update to #/components/messages/userSignUp/headers/properties/applicationInstanceId",
+                "action": "updateValue",
+                "functionParams": [
+                  "#/components/messages/userSignUp/headers/properties/applicationInstanceId"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "sample-api-error-simple.yaml": {
+      "removed": [
+        {
+          "range": {
+            "start": {
+              "line": 8,
+              "character": 0
+            },
+            "end": {
+              "line": 8,
+              "character": 9
+            }
+          },
+          "message": "(Error YAML syntax error)",
+          "severity": 1,
+          "code": 0,
+          "source": "syntax"
+        }
+      ],
+      "added": [
+        {
+          "range": {
+            "start": {
+              "line": 8,
+              "character": 6
+            },
+            "end": {
+              "line": 8,
+              "character": 6
+            }
+          },
+          "message": "(Error YAML syntax error) Unexpected indentation.",
+          "severity": 1,
+          "code": 0,
+          "source": "syntax"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 0,
+              "character": 0
+            },
+            "end": {
+              "line": 0,
+              "character": 5
+            }
+          },
+          "message": "OpenAPI Object must contain one of the following fields: paths, components, webhooks",
+          "severity": 1,
+          "code": 7010010,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "add 'paths' section",
+                "action": "addChild",
+                "snippetYaml": "paths: \n  \n",
+                "snippetJson": "\"paths\": {\n  \n  },\n"
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 1,
+              "character": 0
+            },
+            "end": {
+              "line": 1,
+              "character": 4
+            }
+          },
+          "message": "should always have a 'version'",
+          "severity": 1,
+          "code": 3030501,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "add 'version' field",
+                "action": "addChild",
+                "snippetYaml": "version: \n  ",
+                "snippetJson": "\"version\": \"\",\n    "
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 1,
+              "character": 0
+            },
+            "end": {
+              "line": 1,
+              "character": 4
+            }
+          },
+          "message": "Object includes not allowed fields",
+          "severity": 1,
+          "code": 15000,
+          "source": "apilint"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 5,
+              "character": 2
+            },
+            "end": {
+              "line": 5,
+              "character": 9
+            }
+          },
+          "message": "Object includes not allowed fields",
+          "severity": 1,
+          "code": 15000,
+          "source": "apilint"
+        }
+      ]
+    },
+    "sample-api-error.yaml": {
+      "removed": [
+        {
+          "range": {
+            "start": {
+              "line": 16,
+              "character": 0
+            },
+            "end": {
+              "line": 16,
+              "character": 9
+            }
+          },
+          "message": "(Error YAML syntax error)",
+          "severity": 1,
+          "code": 0,
+          "source": "syntax"
+        }
+      ],
+      "added": [
+        {
+          "range": {
+            "start": {
+              "line": 16,
+              "character": 6
+            },
+            "end": {
+              "line": 16,
+              "character": 6
+            }
+          },
+          "message": "(Error YAML syntax error) Unexpected indentation.",
+          "severity": 1,
+          "code": 0,
+          "source": "syntax"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 3,
+              "character": 0
+            },
+            "end": {
+              "line": 3,
+              "character": 4
+            }
+          },
+          "message": "should always have a 'version'",
+          "severity": 1,
+          "code": 3030501,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "add 'version' field",
+                "action": "addChild",
+                "snippetYaml": "version: \n  ",
+                "snippetJson": "\"version\": \"\",\n    "
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 3,
+              "character": 0
+            },
+            "end": {
+              "line": 3,
+              "character": 4
+            }
+          },
+          "message": "Object includes not allowed fields",
+          "severity": 1,
+          "code": 15000,
+          "source": "apilint"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 12,
+              "character": 2
+            },
+            "end": {
+              "line": 12,
+              "character": 9
+            }
+          },
+          "message": "Object includes not allowed fields",
+          "severity": 1,
+          "code": 15000,
+          "source": "apilint"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 28,
+              "character": 8
+            },
+            "end": {
+              "line": 28,
+              "character": 10
+            }
+          },
+          "message": "Schema does not include any Schema Object keywords",
+          "severity": 4,
+          "code": 10072,
+          "source": "apilint"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 128,
+              "character": 6
+            },
+            "end": {
+              "line": 132,
+              "character": 0
+            }
+          },
+          "message": "parameters must be an array",
+          "severity": 1,
+          "code": 3070900,
+          "source": "apilint",
+          "data": {}
+        },
+        {
+          "range": {
+            "start": {
+              "line": 65,
+              "character": 2
+            },
+            "end": {
+              "line": 65,
+              "character": 10
+            }
+          },
+          "message": "parameters must be an array of Parameter Objects",
+          "severity": 1,
+          "code": 3071000,
+          "source": "apilint",
+          "data": {}
+        },
+        {
+          "range": {
+            "start": {
+              "line": 79,
+              "character": 8
+            },
+            "end": {
+              "line": 82,
+              "character": 22
+            }
+          },
+          "message": "parameters must be an array",
+          "severity": 1,
+          "code": 3080800,
+          "source": "apilint",
+          "data": {}
+        },
+        {
+          "range": {
+            "start": {
+              "line": 68,
+              "character": 4
+            },
+            "end": {
+              "line": 68,
+              "character": 7
+            }
+          },
+          "message": "parameters must be an array of Parameter Objects",
+          "severity": 1,
+          "code": 3080900,
+          "source": "apilint",
+          "data": {}
+        },
+        {
+          "range": {
+            "start": {
+              "line": 83,
+              "character": 6
+            },
+            "end": {
+              "line": 83,
+              "character": 17
+            }
+          },
+          "message": "requestBody does not have well-defined semantics for GET, HEAD and DELETE operations",
+          "severity": 2,
+          "code": 5130702,
+          "source": "apilint",
+          "data": {}
+        },
+        {
+          "range": {
+            "start": {
+              "line": 85,
+              "character": 6
+            },
+            "end": {
+              "line": 85,
+              "character": 15
+            }
+          },
+          "message": "Responses Object values must be of Response Object shape",
+          "severity": 1,
+          "code": 5140001,
+          "source": "apilint",
+          "data": {}
+        },
+        {
+          "range": {
+            "start": {
+              "line": 85,
+              "character": 6
+            },
+            "end": {
+              "line": 85,
+              "character": 15
+            }
+          },
+          "message": "Responses Object uses HTTP Status Codes outside of allowed IANA HTTP Status code registry",
+          "severity": 1,
+          "code": 15000,
+          "source": "apilint"
+        }
+      ]
+    },
+    "validation/oas/invalidyaml.yaml": {
+      "removed": [
+        {
+          "range": {
+            "start": {
+              "line": 5,
+              "character": 0
+            },
+            "end": {
+              "line": 5,
+              "character": 3
+            }
+          },
+          "message": "(Error YAML syntax error)",
+          "severity": 1,
+          "code": 0,
+          "source": "syntax"
+        }
+      ],
+      "added": [
+        {
+          "range": {
+            "start": {
+              "line": 5,
+              "character": 3
+            },
+            "end": {
+              "line": 5,
+              "character": 3
+            }
+          },
+          "message": "(Error YAML syntax error) Expected \":\".",
+          "severity": 1,
+          "code": 0,
+          "source": "syntax"
+        }
+      ]
+    },
+    "validation/oas/invalidyamlindent.yaml": {
+      "removed": [
+        {
+          "range": {
+            "start": {
+              "line": 2,
+              "character": 18
+            },
+            "end": {
+              "line": 3,
+              "character": 20
+            }
+          },
+          "message": "(Error YAML syntax error)",
+          "severity": 1,
+          "code": 0,
+          "source": "syntax"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 1,
+              "character": 0
+            },
+            "end": {
+              "line": 1,
+              "character": 4
+            }
+          },
+          "message": "should always have a 'title'",
+          "severity": 1,
+          "code": 70101,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "add 'title' field",
+                "action": "addChild",
+                "snippetYaml": "title: \n  ",
+                "snippetJson": "\"title\": \"\",\n    "
+              }
+            ]
+          }
+        }
+      ],
+      "added": [
+        {
+          "range": {
+            "start": {
+              "line": 3,
+              "character": 4
+            },
+            "end": {
+              "line": 3,
+              "character": 4
+            }
+          },
+          "message": "(Error YAML syntax error) Unexpected indentation.",
+          "severity": 1,
+          "code": 0,
+          "source": "syntax"
+        }
+      ]
+    }
+  }
+}

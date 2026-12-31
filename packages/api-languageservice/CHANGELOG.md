@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.1.1](https://github.com/speclynx/api-languageservice/compare/v3.1.0...v3.1.1) (2026-12-31)
+
+### Bug Fixes
+
+- **ls:** use what ApiDOM 7.7.0 recovers from broken YAML ([#179](https://github.com/speclynx/api-languageservice/issues/179)) ([4ccb75e](https://github.com/speclynx/api-languageservice/commit/4ccb75ea6df056b91e0c18dd5e6fa0832ad1ecb5))
+
 # [3.1.0](https://github.com/speclynx/api-languageservice/compare/v3.0.9...v3.1.0) (2026-12-20)
 
 ### Bug Fixes

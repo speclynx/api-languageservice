@@ -17,10 +17,8 @@ import {
   SourceMap,
   getSourceMap,
   isMember,
-  correctPartialKeys,
   perfEnd,
   perfStart,
-  isJsonDoc,
   getStringMetaValue,
 } from '../../utils/utils.ts';
 
@@ -97,28 +95,11 @@ export class DefaultSemanticTokensService implements SemanticTokensService {
     perfStart(PerfLabels.START);
     const tokens: number[][] = [];
 
-    let result = await this.settings!.documentCache?.get(
+    const result = await this.settings!.documentCache?.get(
       textDocument,
       undefined,
       'computeSemanticTokens-parse-first',
     );
-    if (!result) {
-      return {
-        data: tokens.flat(),
-      } as SemanticTokens;
-    }
-    const isJson = await isJsonDoc(textDocument);
-    let processedText;
-    if (result.annotations && !isJson) {
-      processedText = correctPartialKeys(result, textDocument, isJson);
-    }
-    if (processedText) {
-      result = await this.settings!.documentCache?.get(
-        textDocument,
-        processedText,
-        'computeSemanticTokens-parse-second',
-      );
-    }
     if (!result) {
       return {
         data: tokens.flat(),

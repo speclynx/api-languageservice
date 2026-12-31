@@ -137,10 +137,13 @@ export class DefaultDefinitionService implements DefinitionService {
         }
       }
       // TODO (frantuma@yahoo.com): replace with fragment deref
-      const refTarget = jsonPointerEvaluate<Element>(
-        api,
-        URIFragmentIdentifier.from(ref as string),
-      );
+      let refTarget: Element;
+      try {
+        refTarget = jsonPointerEvaluate<Element>(api, URIFragmentIdentifier.from(ref as string));
+      } catch {
+        // the reference has no target in the document
+        return null;
+      }
       const nodeSourceMap = getSourceMap(refTarget);
       const range = Range.create(
         textDocument.positionAt(nodeSourceMap.offset),

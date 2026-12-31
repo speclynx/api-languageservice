@@ -20,7 +20,6 @@ import {
   MemberElement,
   NumberElement,
   ObjectElement,
-  ParseResultElement,
   StringElement,
   isArrayElement,
   isBooleanElement,
@@ -490,18 +489,6 @@ export function getRightAfterColonOffset(
   return rightAfterColon;
 }
 
-export function isValueNode(document: TextDocument | string, offset: number): boolean {
-  const text = typeof document === 'string' ? document : document.getText();
-  let i = offset - 1;
-  while (i >= 0 && ':\r\n'.indexOf(text.charAt(i)) === -1) {
-    i -= 1;
-  }
-  if ('\r\n'.indexOf(text.charAt(i)) === -1) {
-    return true;
-  }
-  return false;
-}
-
 export function getRightAfterDashOffset(
   document: TextDocument | string,
   offset: number,
@@ -689,65 +676,12 @@ export function getIndentation(
   return result > -1 ? result : position;
 }
 
-export function isPartialKey(textDocument: TextDocument, offset: number): number | undefined {
-  const lineContentRange = getNonEmptyContentRange(textDocument, offset);
-  const lineNonEmptyContent = lineContentRange ? textDocument.getText(lineContentRange) : '';
-  const lineContent = lineContentRange ? getLine(textDocument, offset) : '';
-  const lineIndent = getIndentation(lineContent);
-
-  const prevLineOffset = getPreviousLineOffset(textDocument, offset);
-  const prevLineContent = getLine(textDocument, prevLineOffset);
-  const prevIndent = getIndentation(prevLineContent);
-  const nextLineOffset = getNextLineOffset(textDocument, offset);
-  const nextLineContent = getLine(textDocument, nextLineOffset);
-  const nextIndent = getIndentation(nextLineContent);
-  // must not be an array item AND not end with `:`
-  const valueNode = isValueNode(textDocument, offset);
-  if (
-    !valueNode &&
-    lineNonEmptyContent &&
-    lineNonEmptyContent.length > 0 &&
-    !lineNonEmptyContent.startsWith('-') &&
-    !lineNonEmptyContent.endsWith(':') &&
-    !(lineNonEmptyContent.indexOf(':') > -1 && !lineNonEmptyContent.endsWith(':')) && // must not be a correct key/value
-    (prevIndent < lineIndent || nextIndent < prevIndent)
-  ) {
-    return lineContentRange ? textDocument.offsetAt(lineContentRange.end) : undefined;
-  }
-  return undefined;
-}
-
-export function correctPartialKeys(
-  result: ParseResultElement,
-  textDocument: TextDocument,
-  isJson: boolean,
-): string | undefined {
-  let processedText;
-  if (result.annotations && !isJson) {
-    const syntaxErrorLineOffsets = new Set<number>();
-    for (const annotation of result.annotations) {
-      const nodeSourceMap = getSourceMap(annotation);
-      for (let i = nodeSourceMap.line; i <= nodeSourceMap.endLine!; i += 1) {
-        syntaxErrorLineOffsets.add(textDocument.offsetAt({ line: i, character: 0 }));
-      }
-    }
-    if (syntaxErrorLineOffsets.size > 0) {
-      for (const errorOffset of syntaxErrorLineOffsets) {
-        if (!isJson) {
-          const partialKeyOffset = isPartialKey(textDocument, errorOffset);
-          if (partialKeyOffset) {
-            if (!processedText) {
-              processedText = textDocument.getText();
-            }
-            processedText = `${processedText.slice(0, partialKeyOffset - 1)}:${processedText.slice(
-              partialKeyOffset,
-            )}`;
-          }
-        }
-      }
-    }
-  }
-  return processedText;
+/**
+ * Whether the annotation is a warning: the parser could read the whole document, but part of it is
+ * ignored or likely a mistake, e.g. a duplicate key.
+ */
+export function isWarningAnnotation(annotation: Element): boolean {
+  return includesClasses(annotation, ['warning']);
 }
 
 /**
