@@ -38,7 +38,6 @@ import {
 } from '../../apidom-language-types.ts';
 import {
   checkConditions,
-  correctPartialKeys,
   isWarningAnnotation,
   findNamespace,
   getSourceMap,
@@ -77,14 +76,6 @@ export interface ValidationService {
 
   registerProvider(provider: ValidationProvider): void;
 }
-
-/**
- * Whether the annotation is the parser's warning about further YAML documents, in a text that has
- * no document markers and so only one document.
- */
-const isRestOfDocument = (annotation: Element, text: string): boolean =>
-  String(toValue(annotation)).startsWith('Only first document within YAML stream') &&
-  !/^(?:---|\.\.\.)(?:\s|$)/m.test(text);
 
 export class DefaultValidationService implements ValidationService {
   private validationEnabled: boolean | undefined;
@@ -559,7 +550,7 @@ export class DefaultValidationService implements ValidationService {
       debug(
         `[perf] doValidation: findNamespace took ${(performance.now() - tFindNs).toFixed(2)}ms`,
       );
-    let docNs: string = nameSpace.namespace;
+    const docNs: string = nameSpace.namespace;
 
     try {
       for (const provider of this.validationProviders) {
@@ -593,7 +584,7 @@ export class DefaultValidationService implements ValidationService {
     }
     this.quickFixesMap = {};
     const tParse1 = profiling ? performance.now() : 0;
-    let result = await this.settings!.documentCache?.get(
+    const result = await this.settings!.documentCache?.get(
       textDocument,
       undefined,
       'doValidation-parse-first',
@@ -604,7 +595,6 @@ export class DefaultValidationService implements ValidationService {
       );
     if (!result) return diagnostics;
 
-    let processedText;
     const tAnnotations = profiling ? performance.now() : 0;
     // no API document has been parsed
     if (result.annotations) {
@@ -617,8 +607,6 @@ export class DefaultValidationService implements ValidationService {
           return diagnostics;
         }
         const isWarning = isWarningAnnotation(annotation);
-        // recovering from an error on the first line, the parser reads the rest as another document
-        if (isWarning && isRestOfDocument(annotation, text)) continue;
         const nodeSourceMap = getSourceMap(annotation);
         let location = { offset: nodeSourceMap.offset, length: nodeSourceMap.length };
         if (
@@ -674,26 +662,11 @@ export class DefaultValidationService implements ValidationService {
 
         diagnostics.push(diagnostic);
       }
-      processedText = correctPartialKeys(result, textDocument, await isJsonDoc(textDocument));
     }
     if (profiling)
       debug(
         `[perf] doValidation: annotations processing took ${(performance.now() - tAnnotations).toFixed(2)}ms`,
       );
-    if (processedText) {
-      const tParse2 = profiling ? performance.now() : 0;
-      docNs = (await findNamespace(processedText, this.settings?.defaultContentLanguage)).namespace;
-      result = await this.settings!.documentCache?.get(
-        textDocument,
-        processedText,
-        'doValidation-parse-second',
-      );
-      if (profiling)
-        debug(
-          `[perf] doValidation: second parse took ${(performance.now() - tParse2).toFixed(2)}ms`,
-        );
-    }
-    if (!result) return diagnostics;
     const { api } = result;
     if (api === undefined) return diagnostics;
     const specVersion = getSpecVersion(api);

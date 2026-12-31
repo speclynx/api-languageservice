@@ -41,7 +41,6 @@ import {
   isObject,
   isArray,
   localReferencePointers,
-  isPartialKey,
   getCurrentWord,
   getIndentation,
   getPreviousLineOffset,
@@ -52,7 +51,6 @@ import {
   isEmptyLine,
   getRightAfterColonOffset,
   getRightAfterDashOffset,
-  correctPartialKeys,
   perfStart,
   perfEnd,
   debug,
@@ -61,7 +59,7 @@ import {
   findNamespace,
   getReferencedElementValue,
 } from '../../utils/utils.ts';
-import { isPartialKeyBetweenKeys } from '../../utils/partial-keys.ts';
+import { findPartialKey, findPartialKeyScalar } from './partial-key.ts';
 import { standardLinterfunctionsMap } from '../validation/linter-functions.ts';
 
 export interface CompletionsCollector {
@@ -108,7 +106,6 @@ enum PerfLabels {
   START = 'doCompletion',
   PARSE_FIRST = 'doCompletion-parse-first',
   PARSE_SECOND = 'doCompletion-parse-second',
-  CORRECT_PARTIAL = 'doCompletion-correctPartialKeys',
 }
 export class DefaultCompletionService implements CompletionService {
   private static DELETEME = 'deleteme';
@@ -170,7 +167,7 @@ export class DefaultCompletionService implements CompletionService {
     return !!(parent && isMember(parent) && (toValue(parent.key) as string) === '$ref');
   }
 
-  private resolveCaretContext(node: Element, offset: number, textModified: boolean): CaretContext {
+  private resolveCaretContext(node: Element, offset: number): CaretContext {
     let caretContext: CaretContext = CaretContext.UNDEFINED;
     if (node) {
       const sm = getSourceMap(node);
@@ -181,11 +178,7 @@ export class DefaultCompletionService implements CompletionService {
         if (offset > sm.offset && offset < sm.endOffset!) {
           caretContext = CaretContext.KEY_INNER;
         } else if (offset === sm.offset) {
-          if (sm.length === 0 && textModified) {
-            caretContext = CaretContext.KEY_END;
-          } else {
-            caretContext = CaretContext.KEY_START;
-          }
+          caretContext = CaretContext.KEY_START;
         } else {
           caretContext = CaretContext.KEY_END;
         }
@@ -292,64 +285,45 @@ export class DefaultCompletionService implements CompletionService {
     debug('doCompletion - position and offset', position, offset);
     trace('doCompletion - text', text);
 
-    /*
-     process errored YAML input badly handled by YAML parser (see https://github.com/swagger-api/apidom/issues/194)
-     similarly to what done in swagger-editor: check if we are in a partial "prefix" scenario, in this case add a `:`
-     to the line and parse that line instead.
-
-     ```
-     info:
-       foo<caret here>
-       ..
-     ```
-
-     */
-    let processedText;
-    let textModified = false;
-    if (contentLanguage.format !== 'JSON') {
-      if (isPartialKey(textDocument, offset) || isPartialKeyBetweenKeys(textDocument, offset)) {
-        debug('doCompletion - isPartialKey', { offset });
-        processedText = `${textDocument.getText().slice(0, offset - 1)}:${textDocument
-          .getText()
-          .slice(offset)}`;
-        textModified = true;
-      }
-    }
-    trace('doCompletion - processedText first', processedText);
     perfStart(PerfLabels.PARSE_FIRST);
     let result = await this.settings?.documentCache?.get(
       textDocument,
-      processedText,
+      undefined,
       PerfLabels.PARSE_FIRST,
     );
     perfEnd(PerfLabels.PARSE_FIRST);
     if (!result) return completionList;
-    if (processedText) {
-      contentLanguage = await findNamespace(processedText, this.settings?.defaultContentLanguage);
-    }
-    perfStart(PerfLabels.CORRECT_PARTIAL);
-    debug('doCompletion - correctPartialKeys');
-    // on top of the correction at the caret, which must not be lost
-    processedText = correctPartialKeys(
-      result,
-      processedText
-        ? TextDocument.create(textDocument.uri, textDocument.languageId, 0, processedText)
-        : textDocument,
-      contentLanguage.format === 'JSON',
-    );
-    trace('doCompletion - processedText second', processedText);
-    perfEnd(PerfLabels.CORRECT_PARTIAL);
-    if (processedText) {
-      contentLanguage = await findNamespace(processedText, this.settings?.defaultContentLanguage);
-      debug('doCompletion - parsing processedText');
-      perfStart(PerfLabels.PARSE_SECOND);
-      result = await this.settings!.documentCache?.get(
-        textDocument,
-        processedText,
-        PerfLabels.PARSE_SECOND,
-      );
-      perfEnd(PerfLabels.PARSE_SECOND);
-      textModified = true;
+
+    /*
+     A key being typed has no `:` yet. The YAML parser recovers it as a key without a value, unless
+     it is the only content below its parent: then it is a scalar in valid YAML, e.g.
+
+     ```
+     info:
+       foo<caret here>
+     ```
+
+     In this case add a `:` after it and parse that text instead.
+     */
+    let partialKey: Element | undefined;
+    if (contentLanguage.format !== 'JSON' && result.api) {
+      partialKey = findPartialKey(result.api, textDocument, offset);
+      const scalar = partialKey
+        ? undefined
+        : findPartialKeyScalar(result.api, textDocument, offset);
+      if (scalar !== undefined) {
+        const processedText = `${text.slice(0, scalar)}:${text.slice(scalar)}`;
+        trace('doCompletion - processedText', processedText);
+        contentLanguage = await findNamespace(processedText, this.settings?.defaultContentLanguage);
+        perfStart(PerfLabels.PARSE_SECOND);
+        result = await this.settings!.documentCache?.get(
+          textDocument,
+          processedText,
+          PerfLabels.PARSE_SECOND,
+        );
+        perfEnd(PerfLabels.PARSE_SECOND);
+        if (result?.api) partialKey = findPartialKey(result.api, textDocument, offset);
+      }
     }
     debug('contentLanguage processed', contentLanguage);
     // if no spec version has been set, provide completion for it anyway
@@ -420,11 +394,11 @@ export class DefaultCompletionService implements CompletionService {
     const docNs: string = contentLanguage.namespace;
     const specVersion = getSpecVersion(api);
 
-    let targetOffset = textModified ? offset - 1 : offset;
+    let targetOffset = partialKey ? getSourceMap(partialKey).endOffset! : offset;
     let emptyLine = false;
 
-    let handledTarget = false;
-    if (contentLanguage.format !== 'JSON' && position.character > 0) {
+    let handledTarget = partialKey !== undefined;
+    if (!partialKey && contentLanguage.format !== 'JSON' && position.character > 0) {
       /*
       This is a hack to handle empty nodes in YAML, e.g in a situation like:
 
@@ -592,13 +566,14 @@ export class DefaultCompletionService implements CompletionService {
     debug('doCompletion - targetOffset', targetOffset, textDocument.positionAt(targetOffset));
     // find the current node
     const node =
-      endOfText || endOfTrimmedText
+      partialKey ??
+      (endOfText || endOfTrimmedText
         ? api
-        : findAtOffset(api, { offset: targetOffset, includeRightBound: true })?.node;
+        : findAtOffset(api, { offset: targetOffset, includeRightBound: true })?.node);
     // only if we have a node
     let completionNode: Element | undefined;
     if (node) {
-      const caretContext = this.resolveCaretContext(node, targetOffset, textModified);
+      const caretContext = this.resolveCaretContext(node, targetOffset);
       completionNode = this.resolveCompletionNode(node, caretContext);
       const completionNodeContext = this.resolveCompletionNodeContext(caretContext);
 
@@ -659,7 +634,7 @@ export class DefaultCompletionService implements CompletionService {
           (isArray(completionNode) && contentLanguage.format === 'JSON')) &&
         (CompletionNodeContext.OBJECT === completionNodeContext ||
           CompletionNodeContext.VALUE_OBJECT === completionNodeContext ||
-          textModified) &&
+          partialKey !== undefined) &&
         (caretContext === CaretContext.KEY_INNER ||
           caretContext === CaretContext.KEY_START ||
           caretContext === CaretContext.KEY_END ||

@@ -24,8 +24,6 @@ import {
   isObject,
   isArray,
   getSpecVersion,
-  correctPartialKeys,
-  isJsonDoc,
   findNamespace,
   debug,
   error,
@@ -87,27 +85,13 @@ export class DefaultHoverService implements HoverService {
       contents: { kind: 'markdown', value: '' },
     };
 
-    const isJson = await isJsonDoc(textDocument);
-    let processedText;
-
-    let result = await this.settings!.documentCache?.get(
+    const result = await this.settings!.documentCache?.get(
       textDocument,
       undefined,
       'computeHover-parse-first',
     );
     if (!result) return undefined;
 
-    if (result.annotations && !isJson) {
-      processedText = correctPartialKeys(result, textDocument, isJson);
-    }
-    if (processedText) {
-      result = await this.settings!.documentCache?.get(
-        textDocument,
-        processedText,
-        'computeHover-parse-second',
-      );
-    }
-    if (!result) return undefined;
     const { api } = result;
     // no API document has been parsed
     if (api === undefined) return undefined;

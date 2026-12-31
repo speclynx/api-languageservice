@@ -20,7 +20,6 @@ import {
   MemberElement,
   NumberElement,
   ObjectElement,
-  ParseResultElement,
   StringElement,
   isArrayElement,
   isBooleanElement,
@@ -48,7 +47,6 @@ import {
   NamespaceVersion,
   Pointer,
 } from '../apidom-language-types.ts';
-import { correctPartialKeysAt } from './partial-keys.ts';
 import { standardLinterfunctionsMap } from '../services/validation/linter-functions.ts';
 
 let performanceLogs = false;
@@ -690,55 +688,11 @@ export function getIndentation(
   return result > -1 ? result : position;
 }
 
-export function isPartialKey(textDocument: TextDocument, offset: number): number | undefined {
-  const lineContentRange = getNonEmptyContentRange(textDocument, offset);
-  const lineNonEmptyContent = lineContentRange ? textDocument.getText(lineContentRange) : '';
-  const lineContent = lineContentRange ? getLine(textDocument, offset) : '';
-  const lineIndent = getIndentation(lineContent);
-
-  const prevLineOffset = getPreviousLineOffset(textDocument, offset);
-  const prevLineContent = getLine(textDocument, prevLineOffset);
-  const prevIndent = getIndentation(prevLineContent);
-  const nextLineOffset = getNextLineOffset(textDocument, offset);
-  const nextLineContent = getLine(textDocument, nextLineOffset);
-  const nextIndent = getIndentation(nextLineContent);
-  // must not be an array item AND not end with `:`
-  const valueNode = isValueNode(textDocument, offset);
-  if (
-    !valueNode &&
-    lineNonEmptyContent &&
-    lineNonEmptyContent.length > 0 &&
-    !lineNonEmptyContent.startsWith('-') &&
-    !lineNonEmptyContent.endsWith(':') &&
-    !(lineNonEmptyContent.indexOf(':') > -1 && !lineNonEmptyContent.endsWith(':')) && // must not be a correct key/value
-    (prevIndent < lineIndent || nextIndent < prevIndent)
-  ) {
-    return lineContentRange ? textDocument.offsetAt(lineContentRange.end) : undefined;
-  }
-  return undefined;
-}
-
 /**
  * Whether the parser reports the annotation as a warning about valid YAML, not as a syntax error.
  */
 export function isWarningAnnotation(annotation: Element): boolean {
   return includesClasses(annotation, ['warning']);
-}
-
-export function correctPartialKeys(
-  result: ParseResultElement,
-  textDocument: TextDocument,
-  isJson: boolean,
-): string | undefined {
-  if (!result.annotations || isJson) return undefined;
-
-  const errorRanges = [...result.annotations]
-    .filter((annotation) => !isWarningAnnotation(annotation))
-    .map((annotation) => {
-      const { line, endLine } = getSourceMap(annotation);
-      return { line, endLine: endLine ?? line };
-    });
-  return correctPartialKeysAt(textDocument, errorRanges);
 }
 
 /**
