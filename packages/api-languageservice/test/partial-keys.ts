@@ -112,6 +112,32 @@ describe('api-languageservice-partial-keys', function () {
       }
     }
 
+    it('should complete it with the caret inside, keeping the comment', async function () {
+      const { accept } = await complete(['info:', '  ti^t # todo', '  version: "1"']);
+
+      assert.strictEqual(accept('title')[1], '  title: $1 # todo');
+    });
+
+    it('should complete the only key with the caret inside', async function () {
+      const { accept } = await complete(['info:', '  ti^t', 'paths: {}']);
+
+      assert.strictEqual(accept('title')[1], '  title: $1');
+    });
+
+    it('should replace the spaces up to the caret', async function () {
+      const { accept } = await complete(['info:', '  tit  ^', '  version: "1"']);
+
+      assert.strictEqual(accept('title')[1], '  title: $1');
+    });
+
+    for (const key of ['/pets:batch', '"/pets:batch"', '"/pets: batch"', '/pets']) {
+      it(`should complete the value of the key ${key}`, async function () {
+        const { labels } = await complete(['paths:', `  ${key}: ^`, '  /c: {}']);
+
+        assert.include(labels, 'get');
+      });
+    }
+
     it('should complete one that YAML reads as a number', async function () {
       const { labels } = await complete([
         'paths:',
@@ -153,6 +179,7 @@ describe('api-languageservice-partial-keys', function () {
         ['info:', '  description: Some', '    more^', '  title: a'],
       ],
       ['a tag', ['info:', '  title:', '    !!str ^']],
+      ['the space before a comment', ['info:', '  tit ^ # todo', '  version: "1"']],
       ['an unclosed sequence', ['info:', '  [^']],
       ['an unclosed mapping', ['info:', '  title: {a: 1^', '  version: "1"']],
       ['a value with a second colon', ['info:', '  title: a: b^', '  version: "1"']],
@@ -227,6 +254,17 @@ describe('api-languageservice-partial-keys', function () {
           },
         ],
       );
+    });
+
+    it('should report a duplicate key only the parser sees next to another one', async function () {
+      const document = createDocument(
+        'openapi: 3.0.3\ninfo:\n  title: a\n  title: b\n  version: "1"\npaths:\n  /a:\n    get:\n      responses:\n        200:\n          description: a\n        "200":\n          description: b',
+      );
+      const messages = (await languageService.doValidation(document)).map(({ message }) => message);
+
+      assert.include(messages, 'an object cannot contain duplicate keys');
+      assert.include(messages, 'Duplicate key "200".');
+      assert.notInclude(messages, 'Duplicate key "title".');
     });
 
     it('should find no definition when the reference has no target', async function () {

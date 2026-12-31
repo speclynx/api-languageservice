@@ -11,6 +11,8 @@ import {
   ObjectElement,
   ParseResultElement,
   cloneDeep,
+  isMemberElement,
+  isObjectElement,
   isStringElement,
 } from '@speclynx/apidom-datamodel';
 import { findAtOffset } from '@speclynx/apidom-traverse';
@@ -79,15 +81,32 @@ export interface ValidationService {
 }
 
 /**
- * Leaves out the parser's warnings about duplicate keys when a rule reports duplicate keys as well.
+ * Leaves out the parser's warnings about duplicate keys that a rule reports as well. The rule
+ * compares the values of the keys, so it does not report `200` and `"200"`, which the parser does.
  */
-const withoutRepeatedDuplicateKeys = (diagnostics: Diagnostic[]): Diagnostic[] =>
-  diagnostics.some(({ code }) => code === ApilintCodes.DUPLICATE_KEYS)
-    ? diagnostics.filter(
-        ({ source, message }) =>
-          source !== 'syntax' || !String(message).startsWith('Duplicate key "'),
-      )
-    : diagnostics;
+const withoutRepeatedDuplicateKeys = (
+  diagnostics: Diagnostic[],
+  api: Element,
+  textDocument: TextDocument,
+): Diagnostic[] => {
+  if (!diagnostics.some(({ code }) => code === ApilintCodes.DUPLICATE_KEYS)) return diagnostics;
+
+  const isReportedByRule = (offset: number): boolean => {
+    const key = findAtOffset(api, { offset, includeRightBound: false })?.node;
+    const object = isMemberElement(key?.parent) ? key.parent.parent : undefined;
+    if (!isObjectElement(object)) return false;
+
+    const name = toValue(key as Element);
+    return object.keys().filter((other) => other === name).length > 1;
+  };
+
+  return diagnostics.filter(
+    ({ source, message, range }) =>
+      source !== 'syntax' ||
+      !String(message).startsWith('Duplicate key "') ||
+      !isReportedByRule(textDocument.offsetAt(range.start)),
+  );
+};
 
 export class DefaultValidationService implements ValidationService {
   private validationEnabled: boolean | undefined;
@@ -965,7 +984,7 @@ export class DefaultValidationService implements ValidationService {
       );
     }
 
-    return withoutRepeatedDuplicateKeys(diagnostics);
+    return withoutRepeatedDuplicateKeys(diagnostics, api, textDocument);
   }
 
   private processRule(

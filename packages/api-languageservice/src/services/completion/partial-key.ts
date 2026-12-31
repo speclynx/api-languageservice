@@ -22,10 +22,10 @@ interface CaretLine {
 }
 
 /**
- * The line of the caret when the caret is after its content, or in the spaces that follow it, and
- * not in a comment.
+ * The line of the caret when the caret is in its content or at the end of it. The spaces that
+ * follow the content count as its end, unless a comment comes after them.
  */
-const getLineBeforeCaret = (textDocument: TextDocument, offset: number): CaretLine | undefined => {
+const getCaretLine = (textDocument: TextDocument, offset: number): CaretLine | undefined => {
   const { line } = textDocument.positionAt(offset);
   const start = textDocument.offsetAt({ line, character: 0 });
   const [text] = textDocument
@@ -37,7 +37,9 @@ const getLineBeforeCaret = (textDocument: TextDocument, offset: number): CaretLi
   const contentEnd = start + content.trimEnd().length;
   const contentStart = start + content.search(/\S/);
 
-  return content.trim() === '' || offset < contentEnd || offset > start + content.length
+  const caretEnd = comment === -1 ? start + content.length : contentEnd;
+
+  return content.trim() === '' || offset <= contentStart || offset > caretEnd
     ? undefined
     : { start, contentStart, contentEnd };
 };
@@ -45,24 +47,31 @@ const getLineBeforeCaret = (textDocument: TextDocument, offset: number): CaretLi
 const isScalar = (node: unknown): boolean =>
   isStringElement(node) || isNumberElement(node) || isBooleanElement(node) || isNullElement(node);
 
-/** `title:Sample`: a value is being typed, although the parser reads all of it as a key. */
-export const isUnspacedEntry = (text: string): boolean => /^[^\s:]+:\S/.test(text);
+/**
+ * `title:Sample`: a value is being typed, although the parser reads all of it as a key. A key may
+ * contain a `:`, as in `/pets:batch: {}`, when another one separates it from its value.
+ */
+export const isUnspacedEntry = (line: string): boolean => {
+  const content = line.replace(/(?<=^|\s)#.*/, '');
+
+  return /^[^\s:]+:\S/.test(content) && !/:(?:\s|$)/.test(content);
+};
 
 /**
- * The key the caret is after, when it has no `:` in the text yet and the parser recovered it.
+ * The key the caret is in or after, when it has no `:` in the text yet and the parser recovered it.
  */
 export const findPartialKey = (
   api: Element,
   textDocument: TextDocument,
   offset: number,
 ): Element | undefined => {
-  const line = getLineBeforeCaret(textDocument, offset);
+  const line = getCaretLine(textDocument, offset);
   if (!line) return undefined;
 
   const path = find(api, ({ node }) => {
     if (!isMemberElement(node) || !node.key) return false;
     const { offset: keyStart, endOffset } = getSourceMap(node.key as Element);
-    return endOffset === line.contentEnd && keyStart >= line.contentStart;
+    return endOffset === line.contentEnd && keyStart >= line.contentStart && keyStart < offset;
   });
   if (!path || !isMemberElement(path.node)) return undefined;
 
@@ -73,7 +82,7 @@ export const findPartialKey = (
 };
 
 /**
- * The text with a `:` after the scalar the caret is after, when that scalar may be a key: it is on
+ * The text with a `:` after the scalar the caret is in or after, when that scalar may be a key: it is on
  * lines of its own, and the only content below a key or a `-`. YAML reads several partial
  * keys in a row as one such scalar; the other ones become comments, which keeps all offsets.
  */
@@ -82,7 +91,7 @@ export const repairPartialKeyScalar = (
   textDocument: TextDocument,
   offset: number,
 ): string | undefined => {
-  const line = getLineBeforeCaret(textDocument, offset);
+  const line = getCaretLine(textDocument, offset);
   if (!line) return undefined;
 
   const text = textDocument.getText();

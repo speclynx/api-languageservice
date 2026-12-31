@@ -630,9 +630,10 @@ export class DefaultCompletionService implements CompletionService {
       const word = getCurrentWord(textDocument, offset);
       // after other content of its line, the caret is not where a key of a block mapping can be
       const contentBeforeCaret = text.slice(offset - position.character, offset).trim();
+      const caretLine = getLine(textDocument, offset).trim();
       const isAfterContent =
         contentLanguage.format !== 'JSON' &&
-        (isUnspacedEntry(contentBeforeCaret.replace(/^(?:-\s+)+/, '')) ||
+        ((contentBeforeCaret !== '' && isUnspacedEntry(caretLine.replace(/^(?:-\s+)+/, ''))) ||
           (!emptyLine &&
             caretContext === CaretContext.OBJECT_VALUE_INNER &&
             text.charAt(nodeSourceMap.offset) !== '{' &&
@@ -685,7 +686,9 @@ export class DefaultCompletionService implements CompletionService {
             // comment after a partial key
             overwriteRange = Range.create(
               keySourceMap ? textDocument.positionAt(keySourceMap.offset) : overwriteRange.start,
-              partialKey ? textDocument.positionAt(targetOffset) : overwriteRange.end,
+              partialKey
+                ? textDocument.positionAt(Math.max(targetOffset, offset))
+                : overwriteRange.end,
             );
           }
         } else {
