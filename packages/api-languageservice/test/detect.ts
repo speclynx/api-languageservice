@@ -136,7 +136,7 @@ describe('api-languageservice-detect', function () {
     );
 
     let ns = await findNamespace(doc);
-    assert.deepEqual(ns.namespace, 'apidom');
+    assert.deepEqual(ns.namespace, 'asyncapi');
     assert.deepEqual(ns.format, 'YAML');
     ns = await findNamespace(doc, contentLanguage);
     assert.deepEqual(ns.namespace, 'asyncapi');

@@ -11,6 +11,8 @@ import {
   ObjectElement,
   ParseResultElement,
   cloneDeep,
+  isMemberElement,
+  isObjectElement,
   isStringElement,
 } from '@speclynx/apidom-datamodel';
 import { findAtOffset } from '@speclynx/apidom-traverse';
@@ -36,9 +38,10 @@ import {
   ReferenceValidationMode,
   DiagnosticCategory,
 } from '../../apidom-language-types.ts';
+import ApilintCodes from '../../config/codes.ts';
 import {
   checkConditions,
-  correctPartialKeys,
+  isWarningAnnotation,
   findNamespace,
   getSourceMap,
   getSpecVersion,
@@ -76,6 +79,34 @@ export interface ValidationService {
 
   registerProvider(provider: ValidationProvider): void;
 }
+
+/**
+ * Leaves out the parser's warnings about duplicate keys that a rule reports as well. The rule
+ * compares the values of the keys, so it does not report `200` and `"200"`, which the parser does.
+ */
+const withoutRepeatedDuplicateKeys = (
+  diagnostics: Diagnostic[],
+  api: Element,
+  textDocument: TextDocument,
+): Diagnostic[] => {
+  if (!diagnostics.some(({ code }) => code === ApilintCodes.DUPLICATE_KEYS)) return diagnostics;
+
+  const isReportedByRule = (offset: number): boolean => {
+    const key = findAtOffset(api, { offset, includeRightBound: false })?.node;
+    const object = isMemberElement(key?.parent) ? key.parent.parent : undefined;
+    if (!isObjectElement(object)) return false;
+
+    const name = toValue(key as Element);
+    return object.keys().filter((other) => other === name).length > 1;
+  };
+
+  return diagnostics.filter(
+    ({ source, message, range }) =>
+      source !== 'syntax' ||
+      !String(message).startsWith('Duplicate key "') ||
+      !isReportedByRule(textDocument.offsetAt(range.start)),
+  );
+};
 
 export class DefaultValidationService implements ValidationService {
   private validationEnabled: boolean | undefined;
@@ -550,7 +581,7 @@ export class DefaultValidationService implements ValidationService {
       debug(
         `[perf] doValidation: findNamespace took ${(performance.now() - tFindNs).toFixed(2)}ms`,
       );
-    let docNs: string = nameSpace.namespace;
+    const docNs: string = nameSpace.namespace;
 
     try {
       for (const provider of this.validationProviders) {
@@ -584,7 +615,7 @@ export class DefaultValidationService implements ValidationService {
     }
     this.quickFixesMap = {};
     const tParse1 = profiling ? performance.now() : 0;
-    let result = await this.settings!.documentCache?.get(
+    const result = await this.settings!.documentCache?.get(
       textDocument,
       undefined,
       'doValidation-parse-first',
@@ -595,7 +626,6 @@ export class DefaultValidationService implements ValidationService {
       );
     if (!result) return diagnostics;
 
-    let processedText;
     const tAnnotations = profiling ? performance.now() : 0;
     // no API document has been parsed
     if (result.annotations) {
@@ -607,6 +637,7 @@ export class DefaultValidationService implements ValidationService {
         ) {
           return diagnostics;
         }
+        const isWarning = isWarningAnnotation(annotation);
         const nodeSourceMap = getSourceMap(annotation);
         let location = { offset: nodeSourceMap.offset, length: nodeSourceMap.length };
         if (
@@ -634,7 +665,13 @@ export class DefaultValidationService implements ValidationService {
           message = `YAML Syntax error: '... ${message.substring(20)}'`;
         }
 
-        const diagnostic = Diagnostic.create(range, message, DiagnosticSeverity.Error, 0, 'syntax');
+        const diagnostic = Diagnostic.create(
+          range,
+          message,
+          isWarning ? DiagnosticSeverity.Warning : DiagnosticSeverity.Error,
+          0,
+          'syntax',
+        );
         if (context && context.relatedInformation) {
           diagnostic.relatedInformation = [
             {
@@ -656,31 +693,18 @@ export class DefaultValidationService implements ValidationService {
 
         diagnostics.push(diagnostic);
       }
-      processedText = correctPartialKeys(result, textDocument, await isJsonDoc(textDocument));
     }
     if (profiling)
       debug(
         `[perf] doValidation: annotations processing took ${(performance.now() - tAnnotations).toFixed(2)}ms`,
       );
-    if (processedText) {
-      const tParse2 = profiling ? performance.now() : 0;
-      docNs = (await findNamespace(processedText, this.settings?.defaultContentLanguage)).namespace;
-      result = await this.settings!.documentCache?.get(
-        textDocument,
-        processedText,
-        'doValidation-parse-second',
-      );
-      if (profiling)
-        debug(
-          `[perf] doValidation: second parse took ${(performance.now() - tParse2).toFixed(2)}ms`,
-        );
-    }
-    if (!result) return diagnostics;
     const { api } = result;
     if (api === undefined) return diagnostics;
     const specVersion = getSpecVersion(api);
 
-    const hasSyntaxErrors = !!diagnostics.length;
+    const hasSyntaxErrors = diagnostics.some(
+      ({ severity }) => severity === DiagnosticSeverity.Error,
+    );
 
     const pointersMap: Record<string, Pointer[]> = {};
     // Overlay only allows same-document references (Reusable Action References), so they are
@@ -960,7 +984,7 @@ export class DefaultValidationService implements ValidationService {
       );
     }
 
-    return diagnostics;
+    return withoutRepeatedDuplicateKeys(diagnostics, api, textDocument);
   }
 
   private processRule(
