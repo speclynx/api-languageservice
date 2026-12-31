@@ -193,6 +193,25 @@ describe('api-languageservice-partial-keys', function () {
       assert.strictEqual(await languageService.doDeref(createDocument(invalidYaml)), '');
     });
 
+    const unclosedJson: [string, string][] = [
+      ['}', '{"openapi": "3.0.3", "info": {"title": "a", "version": "1"}, "paths": {}'],
+      [
+        ']',
+        '{"openapi": "3.0.3", "info": {"title": "a", "version": "1"}, "paths": {}, "tags": [{"name": "a"}}',
+      ],
+    ];
+
+    for (const [bracket, text] of unclosedJson) {
+      it(`should report a missing ${bracket} in JSON as an error`, async function () {
+        const diagnostics = await languageService.doValidation(createDocument(text, 'json'));
+
+        assert.deepEqual(
+          diagnostics.map(({ message, severity }) => ({ message, severity })),
+          [{ message: `(Missing ${bracket})`, severity: DiagnosticSeverity.Error }],
+        );
+      });
+    }
+
     it('should report a duplicate key once', async function () {
       const document = createDocument(
         'openapi: 3.0.3\ninfo:\n  title: a\n  title: b\n  version: "1"\npaths: {}',

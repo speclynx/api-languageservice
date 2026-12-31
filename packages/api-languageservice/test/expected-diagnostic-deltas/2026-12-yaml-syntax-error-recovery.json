@@ -1,5 +1,5 @@
 {
-  "reason": "ApiDOM 7.6.3 recovers from YAML syntax errors: the error is reported where it is, and the content recovered around it is validated",
+  "reason": "ApiDOM 7.7.0 recovers from YAML syntax errors: the error says what is wrong and where, and the content recovered around it is validated",
   "fixtures": {
     "async-info-correct.yaml": {
       "removed": [
@@ -18,24 +18,83 @@
           "severity": 1,
           "code": 0,
           "source": "syntax"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 1,
+              "character": 0
+            },
+            "end": {
+              "line": 1,
+              "character": 4
+            }
+          },
+          "message": "should always have a 'title'",
+          "severity": 1,
+          "code": 70101,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "add 'title' field",
+                "action": "addChild",
+                "snippetYaml": "title: \n  ",
+                "snippetJson": "\"title\": \"\",\n    "
+              }
+            ]
+          }
+        },
+        {
+          "range": {
+            "start": {
+              "line": 1,
+              "character": 0
+            },
+            "end": {
+              "line": 1,
+              "character": 4
+            }
+          },
+          "message": "Object includes not allowed fields",
+          "severity": 1,
+          "code": 15000,
+          "source": "apilint"
         }
       ],
       "added": [
         {
           "range": {
             "start": {
-              "line": 3,
-              "character": 2
+              "line": 2,
+              "character": 7
             },
             "end": {
-              "line": 3,
-              "character": 18
+              "line": 2,
+              "character": 7
             }
           },
-          "message": "(Error YAML syntax error)",
+          "message": "(Error YAML syntax error) Expected \":\".",
           "severity": 1,
           "code": 0,
           "source": "syntax"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 2,
+              "character": 7
+            },
+            "end": {
+              "line": 2,
+              "character": 7
+            }
+          },
+          "message": "title must be a string",
+          "severity": 1,
+          "code": 70100,
+          "source": "apilint",
+          "data": {}
         }
       ]
     },
@@ -62,15 +121,15 @@
         {
           "range": {
             "start": {
-              "line": 3,
-              "character": 2
+              "line": 2,
+              "character": 5
             },
             "end": {
-              "line": 3,
-              "character": 18
+              "line": 2,
+              "character": 5
             }
           },
-          "message": "(Error YAML syntax error)",
+          "message": "(Error YAML syntax error) Expected \":\".",
           "severity": 1,
           "code": 0,
           "source": "syntax"
@@ -100,15 +159,15 @@
         {
           "range": {
             "start": {
-              "line": 3,
-              "character": 2
+              "line": 2,
+              "character": 5
             },
             "end": {
-              "line": 3,
-              "character": 18
+              "line": 2,
+              "character": 5
             }
           },
-          "message": "(Error YAML syntax error)",
+          "message": "(Error YAML syntax error) Expected \":\".",
           "severity": 1,
           "code": 0,
           "source": "syntax"
@@ -146,7 +205,7 @@
               "character": 3
             }
           },
-          "message": "(Error YAML syntax error)",
+          "message": "(Error YAML syntax error) Expected \":\".",
           "severity": 1,
           "code": 0,
           "source": "syntax"
@@ -176,15 +235,15 @@
         {
           "range": {
             "start": {
-              "line": 5,
-              "character": 6
+              "line": 4,
+              "character": 8
             },
             "end": {
-              "line": 5,
-              "character": 37
+              "line": 4,
+              "character": 8
             }
           },
-          "message": "(Error YAML syntax error)",
+          "message": "(Error YAML syntax error) Expected \":\".",
           "severity": 1,
           "code": 0,
           "source": "syntax"
@@ -219,10 +278,10 @@
             },
             "end": {
               "line": 12,
-              "character": 58
+              "character": 6
             }
           },
-          "message": "(Error YAML syntax error)",
+          "message": "(Error YAML syntax error) Unexpected indentation.",
           "severity": 1,
           "code": 0,
           "source": "syntax"
@@ -589,10 +648,10 @@
             },
             "end": {
               "line": 8,
-              "character": 54
+              "character": 6
             }
           },
-          "message": "(Error YAML syntax error)",
+          "message": "(Error YAML syntax error) Unexpected indentation.",
           "severity": 1,
           "code": 0,
           "source": "syntax"
@@ -711,10 +770,10 @@
             },
             "end": {
               "line": 16,
-              "character": 54
+              "character": 6
             }
           },
-          "message": "(Error YAML syntax error)",
+          "message": "(Error YAML syntax error) Unexpected indentation.",
           "severity": 1,
           "code": 0,
           "source": "syntax"
@@ -944,7 +1003,7 @@
               "character": 3
             }
           },
-          "message": "(Error YAML syntax error)",
+          "message": "(Error YAML syntax error) Expected \":\".",
           "severity": 1,
           "code": 0,
           "source": "syntax"
@@ -968,6 +1027,32 @@
           "severity": 1,
           "code": 0,
           "source": "syntax"
+        },
+        {
+          "range": {
+            "start": {
+              "line": 1,
+              "character": 0
+            },
+            "end": {
+              "line": 1,
+              "character": 4
+            }
+          },
+          "message": "should always have a 'title'",
+          "severity": 1,
+          "code": 70101,
+          "source": "apilint",
+          "data": {
+            "quickFix": [
+              {
+                "message": "add 'title' field",
+                "action": "addChild",
+                "snippetYaml": "title: \n  ",
+                "snippetJson": "\"title\": \"\",\n    "
+              }
+            ]
+          }
         }
       ],
       "added": [
@@ -979,10 +1064,10 @@
             },
             "end": {
               "line": 3,
-              "character": 21
+              "character": 4
             }
           },
-          "message": "(Error YAML syntax error)",
+          "message": "(Error YAML syntax error) Unexpected indentation.",
           "severity": 1,
           "code": 0,
           "source": "syntax"
