@@ -921,7 +921,7 @@ describe('api-languageservice-yaml', function () {
         range: {
           start: {
             line: 5,
-            character: 0,
+            character: 3,
           },
           end: {
             line: 5,
@@ -957,12 +957,12 @@ describe('api-languageservice-yaml', function () {
       {
         range: {
           start: {
-            line: 2,
-            character: 18,
+            line: 3,
+            character: 4,
           },
           end: {
             line: 3,
-            character: 20,
+            character: 21,
           },
         },
         message: '(Error YAML syntax error)',

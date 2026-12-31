@@ -2878,11 +2878,11 @@ describe('api-languageservice-validate', function () {
         range: {
           start: {
             line: 3,
-            character: 0,
+            character: 2,
           },
           end: {
             line: 3,
-            character: 9,
+            character: 18,
           },
         },
         message: '(Error YAML syntax error)',

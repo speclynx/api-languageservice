@@ -717,6 +717,30 @@ export function isPartialKey(textDocument: TextDocument, offset: number): number
   return undefined;
 }
 
+/**
+ * Offset of the line above a syntax error that can hold the partial key causing it, if any.
+ *
+ * The YAML parser recovers from a partial key by reading it as a scalar, and reports the error on
+ * the content that follows it. That content is a sibling or a child of the partial key; when it is
+ * indented less, the line above belongs to another node (e.g. it is text of a block scalar).
+ */
+function getLineOffsetAboveError(
+  textDocument: TextDocument,
+  errorLine: number,
+): number | undefined {
+  const getLineAt = (line: number): string =>
+    getLine(textDocument, textDocument.offsetAt({ line, character: 0 }));
+  const isBlankOrComment = (line: number): boolean => /^\s*(#|$)/.test(getLineAt(line));
+
+  let line = errorLine - 1;
+  while (line >= 0 && isBlankOrComment(line)) {
+    line -= 1;
+  }
+  if (line < 0 || isBlankOrComment(errorLine)) return undefined;
+  if (getIndentation(getLineAt(errorLine)) < getIndentation(getLineAt(line))) return undefined;
+  return textDocument.offsetAt({ line, character: 0 });
+}
+
 export function correctPartialKeys(
   result: ParseResultElement,
   textDocument: TextDocument,
@@ -727,6 +751,10 @@ export function correctPartialKeys(
     const syntaxErrorLineOffsets = new Set<number>();
     for (const annotation of result.annotations) {
       const nodeSourceMap = getSourceMap(annotation);
+      const lineOffsetAboveError = getLineOffsetAboveError(textDocument, nodeSourceMap.line);
+      if (lineOffsetAboveError !== undefined) {
+        syntaxErrorLineOffsets.add(lineOffsetAboveError);
+      }
       for (let i = nodeSourceMap.line; i <= nodeSourceMap.endLine!; i += 1) {
         syntaxErrorLineOffsets.add(textDocument.offsetAt({ line: i, character: 0 }));
       }
