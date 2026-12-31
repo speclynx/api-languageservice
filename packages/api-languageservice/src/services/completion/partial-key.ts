@@ -1,6 +1,13 @@
-import { Element, isMemberElement, isStringElement } from '@speclynx/apidom-datamodel';
+import {
+  Element,
+  isArrayElement,
+  isBooleanElement,
+  isMemberElement,
+  isNullElement,
+  isNumberElement,
+  isStringElement,
+} from '@speclynx/apidom-datamodel';
 import { find } from '@speclynx/apidom-traverse';
-import { toValue } from '@speclynx/apidom-core';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 
 import { getSourceMap } from '../../utils/utils.ts';
@@ -10,11 +17,14 @@ interface CaretLine {
   start: number;
   /** Offset of the first character of the content. */
   contentStart: number;
-  /** Offset after the last character of the content. */
+  /** Offset after the last character of the content, without a comment. */
   contentEnd: number;
 }
 
-/** The line of the caret when the caret is after its content, trailing spaces included. */
+/**
+ * The line of the caret when the caret is after its content, or in the spaces that follow it, and
+ * not in a comment.
+ */
 const getLineBeforeCaret = (textDocument: TextDocument, offset: number): CaretLine | undefined => {
   const { line } = textDocument.positionAt(offset);
   const start = textDocument.offsetAt({ line, character: 0 });
@@ -22,16 +32,21 @@ const getLineBeforeCaret = (textDocument: TextDocument, offset: number): CaretLi
     .getText()
     .slice(start)
     .split(/[\r\n]/, 1);
-  const contentEnd = start + text.trimEnd().length;
-  const contentStart = start + text.search(/\S/);
+  const comment = text.search(/(?<=^|\s)#/);
+  const content = comment === -1 ? text : text.slice(0, comment);
+  const contentEnd = start + content.trimEnd().length;
+  const contentStart = start + content.search(/\S/);
 
-  return text.trim() === '' || offset < contentEnd
+  return content.trim() === '' || offset < contentEnd || offset > start + content.length
     ? undefined
     : { start, contentStart, contentEnd };
 };
 
-// `title:Sample`: a value is being typed, although the parser reads all of it as a key
-const isUnspacedEntry = (text: string): boolean => /^[\w$-]+:\S/.test(text);
+const isScalar = (node: unknown): boolean =>
+  isStringElement(node) || isNumberElement(node) || isBooleanElement(node) || isNullElement(node);
+
+/** `title:Sample`: a value is being typed, although the parser reads all of it as a key. */
+export const isUnspacedEntry = (text: string): boolean => /^[^\s:]+:\S/.test(text);
 
 /**
  * The key the caret is after, when it has no `:` in the text yet and the parser recovered it.
@@ -49,33 +64,69 @@ export const findPartialKey = (
     const { offset: keyStart, endOffset } = getSourceMap(node.key as Element);
     return endOffset === line.contentEnd && keyStart >= line.contentStart;
   });
-  const key = path && isMemberElement(path.node) ? (path.node.key as Element) : undefined;
+  if (!path || !isMemberElement(path.node)) return undefined;
 
-  return key && !isUnspacedEntry(String(toValue(key))) ? key : undefined;
+  const key = path.node.key as Element;
+  const text = textDocument.getText().slice(getSourceMap(key).offset, line.contentEnd);
+
+  return isUnspacedEntry(text) ? undefined : key;
 };
 
 /**
- * Offset after the scalar the caret is after, when a key may be meant: the scalar is plain, and
- * starts on this line, below the key it is the value of.
+ * The text with a `:` after the scalar the caret is after, when that scalar may be a key: it is on
+ * lines of its own, and the only content below a key or a `-`. YAML reads several partial
+ * keys in a row as one such scalar; the other ones become comments, which keeps all offsets.
  */
-export const findPartialKeyScalar = (
+export const repairPartialKeyScalar = (
   api: Element,
   textDocument: TextDocument,
   offset: number,
-): number | undefined => {
+): string | undefined => {
   const line = getLineBeforeCaret(textDocument, offset);
   if (!line) return undefined;
 
-  const path = find(api, ({ node }) => {
-    if (!isMemberElement(node) || !isStringElement(node.value)) return false;
-    const { offset: valueStart, endOffset } = getSourceMap(node.value);
-    return (
-      valueStart === line.contentStart &&
-      endOffset! >= line.contentEnd &&
-      getSourceMap(node.key as Element).endOffset! < line.start
-    );
-  });
-  const text = textDocument.getText().slice(line.contentStart, line.contentEnd);
+  const text = textDocument.getText();
+  // with a tag or an anchor it is a value
+  if (/^[!&]/.test(text.slice(line.contentStart, line.contentEnd))) return undefined;
+  if (isUnspacedEntry(text.slice(line.contentStart, line.contentEnd))) return undefined;
 
-  return path && !isUnspacedEntry(text) ? line.contentEnd : undefined;
+  const path = find(api, ({ node }) => {
+    if (!isScalar(node)) return false;
+    const { offset: start, endOffset } = getSourceMap(node);
+    return start <= line.contentStart && endOffset! >= line.contentEnd;
+  });
+  if (!path) return undefined;
+
+  const scalar = path.node as Element;
+  const { offset: scalarStart, endOffset: scalarEnd } = getSourceMap(scalar);
+  const { parent } = scalar;
+  const isValue = isMemberElement(parent) && parent.value === scalar;
+  const container = isValue ? parent.parent : parent;
+  if (!isValue && !isArrayElement(parent)) return undefined;
+  // in a flow collection, a scalar on a line of its own is an item or a value
+  if (container && '[{'.includes(text.charAt(getSourceMap(container).offset))) return undefined;
+
+  const indentation = line.contentStart - line.start;
+  const scalarLineStart = textDocument.offsetAt({
+    line: textDocument.positionAt(scalarStart).line,
+    character: 0,
+  });
+  if (text.slice(scalarLineStart, scalarStart).trim() !== '') return undefined;
+  if (scalarStart - scalarLineStart !== indentation) return undefined;
+
+  const before = text.slice(scalarStart, line.contentStart);
+  const after = text.slice(line.contentEnd, scalarEnd!);
+  // several words on a line are text, not partial keys
+  const others = `${before}\n${after}`.split(/[\r\n]+/).filter((other) => other.trim() !== '');
+  if (others.some((other) => /\S\s+\S/.test(other))) return undefined;
+  const comment = (lines: string): string => lines.replace(/^([ \t]*)[^\s]/gm, '$1#');
+
+  return [
+    text.slice(0, scalarStart),
+    comment(before),
+    text.slice(line.contentStart, line.contentEnd),
+    ':',
+    comment(after),
+    text.slice(scalarEnd!),
+  ].join('');
 };

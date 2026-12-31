@@ -36,6 +36,7 @@ import {
   ReferenceValidationMode,
   DiagnosticCategory,
 } from '../../apidom-language-types.ts';
+import ApilintCodes from '../../config/codes.ts';
 import {
   checkConditions,
   isWarningAnnotation,
@@ -76,6 +77,17 @@ export interface ValidationService {
 
   registerProvider(provider: ValidationProvider): void;
 }
+
+/**
+ * Leaves out the parser's warnings about duplicate keys when a rule reports duplicate keys as well.
+ */
+const withoutRepeatedDuplicateKeys = (diagnostics: Diagnostic[]): Diagnostic[] =>
+  diagnostics.some(({ code }) => code === ApilintCodes.DUPLICATE_KEYS)
+    ? diagnostics.filter(
+        ({ source, message }) =>
+          source !== 'syntax' || !String(message).startsWith('Duplicate key "'),
+      )
+    : diagnostics;
 
 export class DefaultValidationService implements ValidationService {
   private validationEnabled: boolean | undefined;
@@ -953,7 +965,7 @@ export class DefaultValidationService implements ValidationService {
       );
     }
 
-    return diagnostics;
+    return withoutRepeatedDuplicateKeys(diagnostics);
   }
 
   private processRule(

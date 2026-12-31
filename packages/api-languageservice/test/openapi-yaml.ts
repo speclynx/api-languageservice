@@ -928,7 +928,7 @@ describe('api-languageservice-yaml', function () {
             character: 3,
           },
         },
-        message: '(Error YAML syntax error)',
+        message: '(Error YAML syntax error) Expected ":".',
         severity: 1,
         code: 0,
         source: 'syntax',
@@ -962,39 +962,13 @@ describe('api-languageservice-yaml', function () {
           },
           end: {
             line: 3,
-            character: 21,
-          },
-        },
-        message: '(Error YAML syntax error)',
-        severity: 1,
-        code: 0,
-        source: 'syntax',
-      },
-      {
-        range: {
-          start: {
-            line: 1,
-            character: 0,
-          },
-          end: {
-            line: 1,
             character: 4,
           },
         },
-        message: "should always have a 'title'",
+        message: '(Error YAML syntax error) Unexpected indentation.',
         severity: 1,
-        code: 70101,
-        source: 'apilint',
-        data: {
-          quickFix: [
-            {
-              message: "add 'title' field",
-              action: 'addChild',
-              snippetYaml: 'title: \n  ',
-              snippetJson: '"title": "",\n    ',
-            },
-          ],
-        },
+        code: 0,
+        source: 'syntax',
       },
     ];
     assert.deepEqual(result, expected as Diagnostic[]);

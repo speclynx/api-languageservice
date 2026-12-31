@@ -2877,15 +2877,15 @@ describe('api-languageservice-validate', function () {
       {
         range: {
           start: {
-            line: 3,
-            character: 2,
+            line: 2,
+            character: 5,
           },
           end: {
-            line: 3,
-            character: 18,
+            line: 2,
+            character: 5,
           },
         },
-        message: '(Error YAML syntax error)',
+        message: '(Error YAML syntax error) Expected ":".',
         severity: 1,
         code: 0,
         source: 'syntax',

@@ -59,7 +59,7 @@ import {
   findNamespace,
   getReferencedElementValue,
 } from '../../utils/utils.ts';
-import { findPartialKey, findPartialKeyScalar } from './partial-key.ts';
+import { findPartialKey, isUnspacedEntry, repairPartialKeyScalar } from './partial-key.ts';
 import { standardLinterfunctionsMap } from '../validation/linter-functions.ts';
 
 export interface CompletionsCollector {
@@ -303,16 +303,15 @@ export class DefaultCompletionService implements CompletionService {
        foo<caret here>
      ```
 
-     In this case add a `:` after it and parse that text instead.
+     In this case parse the text with a `:` after it instead.
      */
     let partialKey: Element | undefined;
     if (contentLanguage.format !== 'JSON' && result.api) {
       partialKey = findPartialKey(result.api, textDocument, offset);
-      const scalar = partialKey
+      const processedText = partialKey
         ? undefined
-        : findPartialKeyScalar(result.api, textDocument, offset);
-      if (scalar !== undefined) {
-        const processedText = `${text.slice(0, scalar)}:${text.slice(scalar)}`;
+        : repairPartialKeyScalar(result.api, textDocument, offset);
+      if (processedText !== undefined) {
         trace('doCompletion - processedText', processedText);
         contentLanguage = await findNamespace(processedText, this.settings?.defaultContentLanguage);
         perfStart(PerfLabels.PARSE_SECOND);
@@ -629,7 +628,17 @@ export class DefaultCompletionService implements CompletionService {
       };
 
       const word = getCurrentWord(textDocument, offset);
+      // after other content of its line, the caret is not where a key of a block mapping can be
+      const contentBeforeCaret = text.slice(offset - position.character, offset).trim();
+      const isAfterContent =
+        contentLanguage.format !== 'JSON' &&
+        (isUnspacedEntry(contentBeforeCaret.replace(/^(?:-\s+)+/, '')) ||
+          (!emptyLine &&
+            caretContext === CaretContext.OBJECT_VALUE_INNER &&
+            text.charAt(nodeSourceMap.offset) !== '{' &&
+            contentBeforeCaret !== ''));
       if (
+        !isAfterContent &&
         (isObject(completionNode) ||
           (isArray(completionNode) && contentLanguage.format === 'JSON')) &&
         (CompletionNodeContext.OBJECT === completionNodeContext ||
@@ -668,6 +677,17 @@ export class DefaultCompletionService implements CompletionService {
           caretContext === CaretContext.OBJECT_VALUE_INNER
         ) {
           overwriteRange = nonEmptyContentRange;
+          if (overwriteRange && contentLanguage.format !== 'JSON') {
+            const isKey =
+              caretContext === CaretContext.KEY_INNER || caretContext === CaretContext.KEY_END;
+            const keySourceMap = isKey ? getSourceMap(node) : undefined;
+            // keep what is before the key on its line, such as the `-` of a sequence item, and a
+            // comment after a partial key
+            overwriteRange = Range.create(
+              keySourceMap ? textDocument.positionAt(keySourceMap.offset) : overwriteRange.start,
+              partialKey ? textDocument.positionAt(targetOffset) : overwriteRange.end,
+            );
+          }
         } else {
           overwriteRange = undefined;
         }

@@ -50,9 +50,12 @@ export class DefaultDerefService implements DerefService {
 
     // no API document has been parsed
     if (api === undefined) return '';
-    // the parser drops content it cannot recover around a syntax error: no output rather than one
+    // the YAML parser can drop or move content around a syntax error: no output rather than one
     // with parts missing
-    if ([...(result.annotations ?? [])].some((annotation) => !isWarningAnnotation(annotation))) {
+    if (
+      textFormat === Format.YAML &&
+      [...(result.annotations ?? [])].some((annotation) => !isWarningAnnotation(annotation))
+    ) {
       return '';
     }
 

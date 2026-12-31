@@ -489,18 +489,6 @@ export function getRightAfterColonOffset(
   return rightAfterColon;
 }
 
-export function isValueNode(document: TextDocument | string, offset: number): boolean {
-  const text = typeof document === 'string' ? document : document.getText();
-  let i = offset - 1;
-  while (i >= 0 && ':\r\n'.indexOf(text.charAt(i)) === -1) {
-    i -= 1;
-  }
-  if ('\r\n'.indexOf(text.charAt(i)) === -1) {
-    return true;
-  }
-  return false;
-}
-
 export function getRightAfterDashOffset(
   document: TextDocument | string,
   offset: number,
@@ -689,7 +677,8 @@ export function getIndentation(
 }
 
 /**
- * Whether the parser reports the annotation as a warning about valid YAML, not as a syntax error.
+ * Whether the annotation is a warning: the parser could read the whole document, but part of it is
+ * ignored or likely a mistake, e.g. a duplicate key.
  */
 export function isWarningAnnotation(annotation: Element): boolean {
   return includesClasses(annotation, ['warning']);
